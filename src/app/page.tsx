@@ -20,17 +20,17 @@ export default function Home() {
       {/* Testo in basso a ogni misura */}
       <section className="relative isolate flex min-h-svh items-end overflow-hidden px-[10px] pb-10 xl:px-10">
         {/*
-          Showreel di sfondo (Veronika, 26/11): a tutto schermo dietro il
-          testo. Compresso da 86 MB a 8 MB (1920px) e 4 MB (1280px, per i
+          Showreel di sfondo (Veronika, 26/11; nuova versione 30/11): a tutto schermo dietro il
+          testo. Compresso da 74 MB a 7,4 MB (1920px) e 4 MB (1280px, per i
           telefoni), senza audio. Sta in /public e non nel bucket: la home è
           statica e non deve firmare indirizzi. Gira solo mentre si vede.
         */}
         <VideoInVista
           sorgenti={[
-            { src: "/video/showreel-home-2.w1280.mp4", media: "(max-width: 767px)" },
-            { src: "/video/showreel-home-2.w1920.mp4" },
+            { src: "/video/showreel-home-3.w1280.mp4", media: "(max-width: 767px)" },
+            { src: "/video/showreel-home-3.w1920.mp4" },
           ]}
-          poster="/video/showreel-home-2.poster.webp"
+          poster="/video/showreel-home-3.poster.avif"
           preload="auto"
           className="absolute inset-0 -z-10 h-full w-full object-cover"
         />
