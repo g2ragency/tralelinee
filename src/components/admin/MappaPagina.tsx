@@ -371,6 +371,21 @@ function Disegno({ sezione, url }: { sezione: Sezione; url: Url }) {
       );
     }
 
+    case "video-tre":
+      /* Tre colonne alte quanto il riquadro del blocco Media. */
+      return (
+        <span className="grid grid-cols-3 gap-[3px]">
+          {["video1", "video2", "video3"].map((k) => {
+            const v = s(c[k]);
+            return v ? (
+              <Foto key={k} path={v} url={url} aspetto={RIQUADRO / 3} />
+            ) : (
+              <Vuoto key={k} aspetto={RIQUADRO / 3} />
+            );
+          })}
+        </span>
+      );
+
     default:
       return <Etichetta testo={`${sezione.kind}: tipo non più previsto`} />;
   }

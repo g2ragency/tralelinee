@@ -67,6 +67,10 @@ function riassunto(s: Sezione): string {
         : c.tipo === "video_embed"
           ? testo(c.embed) || "link da inserire"
           : c.immagine ? "immagine" : "immagine da caricare";
+    case "video-tre": {
+      const n = [c.video1, c.video2, c.video3].filter(Boolean).length;
+      return n === 0 ? "video da caricare" : `${n} video su 3`;
+    }
     default:
       return testo(c.titolo) || testo(c.testo).slice(0, 90) || "vuoto";
   }

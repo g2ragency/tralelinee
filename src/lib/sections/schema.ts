@@ -338,6 +338,25 @@ export const SCHEMAS: Record<string, SectionSchema> = {
       { name: "testo", label: "Testo", type: "richtext" },
     ],
   },
+
+  /*
+    Chiusura dei case study (Veronika, 01/12/2026): al posto del riquadro
+    unico, tre riquadri affiancati che insieme sono alti quanto lui.
+  */
+  "video-tre": {
+    label: "Tre video affiancati",
+    hint: "Tre riquadri uno accanto all'altro, alti quanto il blocco «Video, o immagine singola»: da desktop ognuno è circa 440×583 (quasi 3:4, verticale), quindi i video si tagliano al centro. Partono da soli, in loop e senza audio, quando sono sullo schermo. Un riquadro senza video resta grigio.",
+    fields: [
+      {
+        name: "video1",
+        label: "Primo video (a sinistra)",
+        type: "video",
+        hint: "MP4, meglio sotto i 10 MB: sono tre e partono insieme.",
+      },
+      { name: "video2", label: "Secondo video (al centro)", type: "video" },
+      { name: "video3", label: "Terzo video (a destra)", type: "video" },
+    ],
+  },
 };
 
 export function getSchema(kind: string): SectionSchema | undefined {

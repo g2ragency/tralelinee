@@ -462,6 +462,39 @@ function ConclusioniRender({ content }: { content: SectionContent }) {
   return <VociLaterali voci={[{ titolo, testo }]} />;
 }
 
+/*
+  Tre video affiancati — la chiusura dei case study.
+
+  Il contenitore ha le proporzioni del blocco Media (16:9 da mobile, 21:9 da
+  desktop) e le tre colonne ne prendono tutta l'altezza: così i tre riquadri
+  sono alti esattamente quanto il riquadro unico che sostituiscono, a ogni
+  larghezza. In loop e muti come i video del blocco Immagini; senza video la
+  cella resta grigia, come gli altri riquadri vuoti.
+*/
+async function VideoTreRender({ content }: { content: SectionContent }) {
+  const video = await immaginiFirmate(
+    ["video1", "video2", "video3"].map((k) => s(content[k]) || null),
+  );
+  return (
+    <section className="grid aspect-video grid-cols-3 gap-[10px] xl:aspect-[21/9] xl:gap-[20px]">
+      {video.map((v, i) => (
+        <div
+          key={i}
+          className="relative overflow-hidden rounded-[15px] bg-box xl:rounded-[30px]"
+        >
+          {v?.video && (
+            <VideoInVista
+              src={v.src}
+              poster={v.poster}
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          )}
+        </div>
+      ))}
+    </section>
+  );
+}
+
 export const RENDERERS: Record<string, SectionRenderer> = {
   conclusioni: ConclusioniRender,
   intro: IntroRender,
@@ -473,6 +506,7 @@ export const RENDERERS: Record<string, SectionRenderer> = {
   social: SocialRender,
   loghi: LoghiRender,
   media: MediaRender,
+  "video-tre": VideoTreRender,
 };
 
 export function getRenderer(kind: string): SectionRenderer | undefined {
