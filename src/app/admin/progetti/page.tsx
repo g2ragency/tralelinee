@@ -4,7 +4,12 @@ import { FormAzione } from "@/components/admin/FormAzione";
 import Link from "next/link";
 import { getProfile, getUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { createProject, moveProject, setPublished } from "./actions";
+import {
+  createProject,
+  duplicateProject,
+  moveProject,
+  setPublished,
+} from "./actions";
 
 export const metadata = { title: "Progetti — Tra le linee" };
 
@@ -119,6 +124,15 @@ export default async function ProgettiPage() {
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
+                  <FormAzione action={duplicateProject} semplice>
+                    <input type="hidden" name="id" value={p.id} />
+                    <BottoneInvio
+                      ariaLabel={`Duplica «${p.title}»`}
+                      className="border border-grey px-4 py-2 text-[16px] text-grey"
+                    >
+                      Duplica
+                    </BottoneInvio>
+                  </FormAzione>
                   <FormAzione action={setPublished} semplice>
                     <input type="hidden" name="id" value={p.id} />
                     <input
