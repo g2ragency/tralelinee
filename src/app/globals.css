@@ -276,12 +276,22 @@ body {
   di React si vedeva comparire la freccia per un istante appena atterrati.
   `*` perché i controlli di modulo hanno cursori propri che vincerebbero su
   quello del contenitore.
+
+  Nell'area admin no (Veronika, 01/12/2026): lì si lavora con campi, bottoni
+  e testi da selezionare, e serve il cursore normale (freccia, manina, barra
+  del testo). L'area la riconosce `data-area="admin"` del suo layout, che
+  arriva già dal server: niente lampeggio al caricamento, e passando dal sito
+  all'admin e ritorno il cursore cambia da solo.
 */
 @media (pointer: fine) {
-  body,
-  body * {
+  body:not(:has([data-area="admin"])),
+  body:not(:has([data-area="admin"])) * {
     cursor: none;
   }
+}
+
+body:has([data-area="admin"]) #cursor {
+  display: none;
 }
 
 /*
