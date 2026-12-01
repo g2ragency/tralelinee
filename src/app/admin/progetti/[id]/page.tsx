@@ -151,7 +151,7 @@ export default async function BuilderPage({
         Editor a sinistra e mappa della pagina a destra, ferma mentre si
         scorre. Da schermo stretto la mappa sta in cima, prima dei dati.
       */}
-      <div className="mt-16 flex flex-col gap-12 lg:grid lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="mt-16 flex flex-col gap-12 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_420px] 2xl:grid-cols-[minmax(0,1fr)_480px]">
         <aside className="order-first lg:order-last">
           <MappaPagina progetto={progetto} sezioni={sezioni} />
         </aside>
