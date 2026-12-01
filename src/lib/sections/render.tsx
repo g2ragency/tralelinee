@@ -58,19 +58,27 @@ function embedUrl(raw: string): string | null {
 /*
   Media — immagine o video a piena larghezza.
   Figma: 1360×765 su base 1440 (16:9), angoli 30px.
+
+  Da desktop il riquadro è più basso, 21:9 (1360×583): a 16:9 il primo e
+  l'ultimo riquadro della pagina erano troppo alti (Veronika, 01/12/2026).
+  L'immagine resta caricata a 16:9 e si taglia un po' in alto e in basso.
+  Da mobile resta 16:9: lì è alto appena 210px circa.
 */
 async function MediaRender({ content }: { content: SectionContent }) {
   const tipo = s(content.tipo) || "immagine";
   const alt = s(content.alt);
-  const cornice =
+  const base =
     /* Nero2 quando non c'è ancora un'immagine, come i riquadri del carosello */
     "relative w-full overflow-hidden rounded-[15px] bg-box aspect-video xl:rounded-[30px]";
+  const cornice = `${base} xl:aspect-[21/9]`;
 
   if (tipo === "video_embed") {
     const src = embedUrl(s(content.embed));
     if (!src) return null;
+    /* Il lettore di YouTube/Vimeo non si può ritagliare: in un riquadro
+       più basso del video aggiungerebbe due bande nere ai lati. Resta 16:9. */
     return (
-      <figure className={cornice}>
+      <figure className={base}>
         <iframe
           src={src}
           title={alt || "Video"}

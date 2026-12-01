@@ -63,6 +63,10 @@ function proporzione(path: string): number | null {
   Formati del blocco Immagini, in numeri: le stesse proporzioni di FORMATI in
   lib/sections/render.tsx. Un formato nuovo che manca qui si disegna 16:9.
 */
+/* Apertura e blocco Media da desktop: 21:9, come in render.tsx (01/12/2026).
+   La mappa disegna la pagina da desktop. I video YouTube/Vimeo restano 16:9. */
+const RIQUADRO = 21 / 9;
+
 const FORMATI: Record<string, { doppio: boolean; aspetto: number | null }> = {
   "16-9": { doppio: false, aspetto: 16 / 9 },
   alta: { doppio: false, aspetto: 1360 / 980 },
@@ -347,10 +351,10 @@ function Disegno({ sezione, url }: { sezione: Sezione; url: Url }) {
         // L'anteprima scelta a mano, se c'è; altrimenti quella del video.
         const poster = s(c.poster);
         const video = s(c.video);
-        if (!video && !poster) return <Vuoto aspetto={16 / 9} />;
+        if (!video && !poster) return <Vuoto aspetto={RIQUADRO} />;
         return (
           <span className="relative block">
-            <Foto path={poster || video} url={url} aspetto={16 / 9} />
+            <Foto path={poster || video} url={url} aspetto={RIQUADRO} />
             {poster && (
               <span className="absolute inset-0 grid place-items-center text-[9px] text-white/90">
                 ▶
@@ -361,9 +365,9 @@ function Disegno({ sezione, url }: { sezione: Sezione; url: Url }) {
       }
       const immagine = s(c.immagine);
       return immagine ? (
-        <Foto path={immagine} url={url} aspetto={16 / 9} />
+        <Foto path={immagine} url={url} aspetto={RIQUADRO} />
       ) : (
-        <Vuoto aspetto={16 / 9} />
+        <Vuoto aspetto={RIQUADRO} />
       );
     }
 
@@ -478,7 +482,7 @@ export async function MappaPagina({
             <Foto
               path={progetto.hero_path}
               url={url}
-              aspetto={16 / 9}
+              aspetto={RIQUADRO}
               className="mt-[6px]"
             />
           )}

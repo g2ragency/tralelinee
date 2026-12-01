@@ -272,7 +272,7 @@ export const SCHEMAS: Record<string, SectionSchema> = {
 
   media: {
     label: "Video, o immagine singola 16:9",
-    hint: "Un video caricato o da YouTube/Vimeo, oppure una sola immagine, a tutta larghezza in formato 16:9.",
+    hint: "Un video caricato o da YouTube/Vimeo, oppure una sola immagine, a tutta larghezza in formato 16:9. Da desktop il riquadro è più basso (21:9): immagini e video caricati si tagliano un po' in alto e in basso, i video di YouTube/Vimeo restano 16:9.",
     fields: [
       {
         name: "tipo",

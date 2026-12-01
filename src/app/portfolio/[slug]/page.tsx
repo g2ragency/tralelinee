@@ -195,10 +195,11 @@ export default async function CaseStudyPage({
         immagine, e chi entrava nel progetto rivedeva la card appena cliccata;
         Veronika le vuole diverse (23/11). Facoltativa: vuota, la pagina parte
         dal titolo e poi dai blocchi.
-        Stesse misure del blocco Media: 16:9, angoli 30px.
+        Stesse misure del blocco Media: 16:9 da mobile, 21:9 da desktop
+        (più bassa, Veronika 01/12/2026), angoli 30px.
       */}
       {apertura && (
-        <figure className="mt-[46px] aspect-video w-full overflow-hidden rounded-[15px] bg-box xl:mt-[60px] xl:rounded-[30px]">
+        <figure className="mt-[46px] aspect-video w-full overflow-hidden rounded-[15px] bg-box xl:mt-[60px] xl:aspect-[21/9] xl:rounded-[30px]">
           {apertura.video ? (
             /* Col bottone play: parte al clic, con l'audio (01/12/2026). */
             <VideoConPlay
