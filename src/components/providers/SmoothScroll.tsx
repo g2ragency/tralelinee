@@ -223,6 +223,16 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
           sbagliata.
         */
         requestAnimationFrame(() => {
+          /*
+            Mentre Lenis sta scorrendo (rotella, o uno scrollTo animato come
+            quello della mappa della pagina nell'admin) la posizione cambia
+            per conto suo, non per il refresh, e la governa lui: a ogni
+            fotogramma la riscrive. Rimettere `prima` qui fermava lo
+            scorrimento a metà strada (misurato l'01/12: dalla mappa ci si
+            fermava centinaia di pixel prima del blocco, se la pagina si
+            allungava durante il viaggio).
+          */
+          if (lenisRef.current?.lenis?.isScrolling === "smooth") return;
           if (Math.abs(window.scrollY - prima) > 1) {
             lenisRef.current?.lenis?.scrollTo(prima, {
               immediate: true,

@@ -8,6 +8,7 @@ import { sectionOptions, getSchema } from "@/lib/sections/schema";
 import { SectionForm } from "@/components/admin/SectionForm";
 import { FileUpload } from "@/components/admin/FileUpload";
 import { Ripiegabile } from "@/components/admin/Ripiegabile";
+import { MappaPagina } from "@/components/admin/MappaPagina";
 import {
   updateProject,
   setPublished,
@@ -146,277 +147,296 @@ export default async function BuilderPage({
         </div>
       </div>
 
-      {/* Metadati -------------------------------------------------------- */}
-      <section className="mt-16 max-w-[720px]">
-        <h2 className="text-[30px] tracking-[-1.2px]">Dati del progetto</h2>
-        <FormAzione action={updateProject} className="mt-6 flex flex-col gap-4">
-          <input type="hidden" name="id" value={progetto.id} />
-          <label className="flex flex-col gap-2">
-            <span className="text-[16px] text-grey">Titolo</span>
-            <input
-              name="title"
-              defaultValue={progetto.title}
-              required
-              className={classeInput}
-            />
-          </label>
-          <label className="flex flex-col gap-2">
-            <span className="text-[16px] text-grey">
-              Indirizzo della pagina: /portfolio/…
-            </span>
-            <input
-              name="slug"
-              defaultValue={progetto.slug}
-              required
-              className={classeInput}
-            />
-            <span className="text-[14px] text-grey">
-              Solo lettere minuscole, numeri e trattini; il resto viene
-              convertito al salvataggio. Cambiandolo, i link già condivisi
-              smettono di funzionare.
-            </span>
-          </label>
-          <label className="flex flex-col gap-2">
-            <span className="text-[16px] text-grey">
-              Tipo (il filtro dell&rsquo;elenco portfolio)
-            </span>
-            <select
-              name="category"
-              defaultValue={progetto.category ?? "case_study"}
-              className="border border-grey bg-background px-4 py-2 text-[18px]"
-            >
-              <option value="case_study">Case study</option>
-              <option value="portfolio">Portfolio</option>
-            </select>
-          </label>
-          {/* Copertina e apertura non sono blocchi della pagina, quindi stanno
-              qui coi dati. Sono due campi perché devono poter essere diverse
-              (Veronika, 23/11): entrando nel progetto non si rivede la card
-              appena cliccata. */}
-          <FileUpload
-            name="cover_path"
-            projectId={progetto.id}
-            defaultPath={progetto.cover_path ?? ""}
-            label="Copertina"
-            hint="L'immagine della scheda nell'elenco del portfolio. Formato 4:3, almeno 1340×1005."
-          />
-          <FileUpload
-            name="hover_path"
-            projectId={progetto.id}
-            defaultPath={progetto.hover_path ?? ""}
-            label="Copertina al passaggio del mouse (facoltativa)"
-            hint="Prende il posto della copertina quando ci si passa sopra col mouse, nell'elenco del portfolio. Stesso formato della copertina. Dal telefono non si vede: lì il mouse non c'è."
-          />
-          <FileUpload
-            name="hero_path"
-            projectId={progetto.id}
-            defaultPath={progetto.hero_path ?? ""}
-            accept="image/*,video/mp4,video/webm"
-            label="Apertura della pagina (facoltativa)"
-            hint="Immagine o video in cima alla pagina del progetto, sotto il titolo. Diversa dalla copertina. Formato 16:9, almeno 2720×1530; i video partono da soli, senza audio. Vuota, la pagina parte dal titolo e poi dai blocchi."
-          />
-          <label className="flex flex-col gap-2">
-            <span className="text-[16px] text-grey">Cliente</span>
-            <input
-              name="client"
-              defaultValue={progetto.client ?? ""}
-              className={classeInput}
-            />
-          </label>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="flex flex-col gap-2">
-              <span className="text-[16px] text-grey">Anno</span>
-              <input
-                name="year"
-                defaultValue={progetto.year ?? ""}
-                placeholder="2026"
-                className={classeInput}
+      {/*
+        Editor a sinistra e mappa della pagina a destra, ferma mentre si
+        scorre. Da schermo stretto la mappa sta in cima, prima dei dati.
+      */}
+      <div className="mt-16 flex flex-col gap-12 lg:grid lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_300px]">
+        <aside className="order-first lg:order-last">
+          <MappaPagina progetto={progetto} sezioni={sezioni} />
+        </aside>
+        <div className="min-w-0">
+          {/* Metadati -------------------------------------------------------- */}
+          <section id="dati" data-blocco className="max-w-[720px] scroll-mt-24">
+            <h2 className="text-[30px] tracking-[-1.2px]">Dati del progetto</h2>
+            <FormAzione action={updateProject} className="mt-6 flex flex-col gap-4">
+              <input type="hidden" name="id" value={progetto.id} />
+              <label className="flex flex-col gap-2">
+                <span className="text-[16px] text-grey">Titolo</span>
+                <input
+                  name="title"
+                  defaultValue={progetto.title}
+                  required
+                  className={classeInput}
+                />
+              </label>
+              <label className="flex flex-col gap-2">
+                <span className="text-[16px] text-grey">
+                  Indirizzo della pagina: /portfolio/…
+                </span>
+                <input
+                  name="slug"
+                  defaultValue={progetto.slug}
+                  required
+                  className={classeInput}
+                />
+                <span className="text-[14px] text-grey">
+                  Solo lettere minuscole, numeri e trattini; il resto viene
+                  convertito al salvataggio. Cambiandolo, i link già condivisi
+                  smettono di funzionare.
+                </span>
+              </label>
+              <label className="flex flex-col gap-2">
+                <span className="text-[16px] text-grey">
+                  Tipo (il filtro dell&rsquo;elenco portfolio)
+                </span>
+                <select
+                  name="category"
+                  defaultValue={progetto.category ?? "case_study"}
+                  className="border border-grey bg-background px-4 py-2 text-[18px]"
+                >
+                  <option value="case_study">Case study</option>
+                  <option value="portfolio">Portfolio</option>
+                </select>
+              </label>
+              {/* Copertina e apertura non sono blocchi della pagina, quindi stanno
+                  qui coi dati. Sono due campi perché devono poter essere diverse
+                  (Veronika, 23/11): entrando nel progetto non si rivede la card
+                  appena cliccata. */}
+              <FileUpload
+                name="cover_path"
+                projectId={progetto.id}
+                defaultPath={progetto.cover_path ?? ""}
+                label="Copertina"
+                hint="L'immagine della scheda nell'elenco del portfolio. Formato 4:3, almeno 1340×1005."
               />
-            </label>
-            <label className="flex flex-col gap-2">
-              <span className="text-[16px] text-grey">Industry</span>
-              <input
-                name="industry"
-                defaultValue={progetto.industry ?? ""}
-                placeholder="Festival Culturale"
-                className={classeInput}
+              <FileUpload
+                name="hover_path"
+                projectId={progetto.id}
+                defaultPath={progetto.hover_path ?? ""}
+                label="Copertina al passaggio del mouse (facoltativa)"
+                hint="Prende il posto della copertina quando ci si passa sopra col mouse, nell'elenco del portfolio. Stesso formato della copertina. Dal telefono non si vede: lì il mouse non c'è."
               />
-            </label>
-          </div>
-          <label className="flex flex-col gap-2">
-            <span className="text-[16px] text-grey">
-              Servizi (separati da virgola)
-            </span>
-            <input
-              name="services"
-              defaultValue={progetto.services ?? ""}
-              placeholder="Brand Identity, Comunicazione, Advertising"
-              className={classeInput}
-            />
-          </label>
-          <label className="flex flex-col gap-2">
-            <span className="text-[16px] text-grey">
-              Note interne (non compaiono sul sito)
-            </span>
-            <textarea
-              name="summary"
-              defaultValue={progetto.summary ?? ""}
-              rows={3}
-              className={classeInput}
-            />
-          </label>
-          <BottoneInvio className="self-start border border-foreground px-5 py-2 text-[16px]">
-            Salva i dati
-          </BottoneInvio>
-        </FormAzione>
-      </section>
+              <FileUpload
+                name="hero_path"
+                projectId={progetto.id}
+                defaultPath={progetto.hero_path ?? ""}
+                accept="image/*,video/mp4,video/webm"
+                label="Apertura della pagina (facoltativa)"
+                hint="Immagine o video in cima alla pagina del progetto, sotto il titolo. Diversa dalla copertina. Formato 16:9, almeno 2720×1530; i video partono da soli, senza audio. Vuota, la pagina parte dal titolo e poi dai blocchi."
+              />
+              <label className="flex flex-col gap-2">
+                <span className="text-[16px] text-grey">Cliente</span>
+                <input
+                  name="client"
+                  defaultValue={progetto.client ?? ""}
+                  className={classeInput}
+                />
+              </label>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="flex flex-col gap-2">
+                  <span className="text-[16px] text-grey">Anno</span>
+                  <input
+                    name="year"
+                    defaultValue={progetto.year ?? ""}
+                    placeholder="2026"
+                    className={classeInput}
+                  />
+                </label>
+                <label className="flex flex-col gap-2">
+                  <span className="text-[16px] text-grey">Industry</span>
+                  <input
+                    name="industry"
+                    defaultValue={progetto.industry ?? ""}
+                    placeholder="Festival Culturale"
+                    className={classeInput}
+                  />
+                </label>
+              </div>
+              <label className="flex flex-col gap-2">
+                <span className="text-[16px] text-grey">
+                  Servizi (separati da virgola)
+                </span>
+                <input
+                  name="services"
+                  defaultValue={progetto.services ?? ""}
+                  placeholder="Brand Identity, Comunicazione, Advertising"
+                  className={classeInput}
+                />
+              </label>
+              <label className="flex flex-col gap-2">
+                <span className="text-[16px] text-grey">
+                  Note interne (non compaiono sul sito)
+                </span>
+                <textarea
+                  name="summary"
+                  defaultValue={progetto.summary ?? ""}
+                  rows={3}
+                  className={classeInput}
+                />
+              </label>
+              <BottoneInvio className="self-start border border-foreground px-5 py-2 text-[16px]">
+                Salva i dati
+              </BottoneInvio>
+            </FormAzione>
+          </section>
 
-      {/* Blocchi -------------------------------------------------------- */}
-      <section className="mt-20">
-        <h2 className="text-[30px] tracking-[-1.2px]">
-          Blocchi della pagina{" "}
-          <span className="text-grey">({sezioni.length})</span>
-        </h2>
-        <p className="mt-2 max-w-[720px] text-[16px] text-grey">
-          Compaiono nella pagina in quest&rsquo;ordine, sotto il titolo e
-          l&rsquo;apertura. Ogni blocco si salva col suo bottone.
-        </p>
+          {/* Blocchi -------------------------------------------------------- */}
+          <section className="mt-20">
+            <h2 className="text-[30px] tracking-[-1.2px]">
+              Blocchi della pagina{" "}
+              <span className="text-grey">({sezioni.length})</span>
+            </h2>
+            <p className="mt-2 max-w-[720px] text-[16px] text-grey">
+              Compaiono nella pagina in quest&rsquo;ordine, sotto il titolo e
+              l&rsquo;apertura. Ogni blocco si salva col suo bottone.
+            </p>
 
-        {sezioni.length > 0 && (
-          <ol className="mt-8 border-t border-grey/40">
-            {sezioni.map((s, i) => {
-              const schema = getSchema(s.kind);
-              const nome = schema?.label ?? s.kind;
-              return (
-                <li key={s.id} className="border-b border-grey/40 py-6">
-                  <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div className="min-w-0">
-                      <p className="text-[18px] tracking-[-0.72px]">
-                        <span className="text-grey">{i + 1}. </span>
-                        {schema ? (
-                          nome
-                        ) : (
-                          <span className="text-grey">
-                            {s.kind}: tipo non più previsto
-                          </span>
+            {sezioni.length > 0 && (
+              <ol className="mt-8 border-t border-grey/40">
+                {sezioni.map((s, i) => {
+                  const schema = getSchema(s.kind);
+                  const nome = schema?.label ?? s.kind;
+                  return (
+                    <li
+                      key={s.id}
+                      id={`blocco-${s.id}`}
+                      data-blocco
+                      className="scroll-mt-24 border-b border-grey/40 py-6"
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-4">
+                        <div className="min-w-0">
+                          <p className="text-[18px] tracking-[-0.72px]">
+                            <span className="text-grey">{i + 1}. </span>
+                            {schema ? (
+                              nome
+                            ) : (
+                              <span className="text-grey">
+                                {s.kind}: tipo non più previsto
+                              </span>
+                            )}
+                            {!s.visible && (
+                              <span className="ml-3 border border-grey/60 px-2 py-0.5 text-[13px] text-grey">
+                                nascosto
+                              </span>
+                            )}
+                          </p>
+                          <p className="mt-1 truncate text-[15px] text-grey">
+                            {riassunto(s)}
+                          </p>
+                        </div>
+                        <div className="flex items-start gap-2">
+                          <FormAzione action={moveSection} semplice>
+                            <input type="hidden" name="id" value={s.id} />
+                            <input type="hidden" name="project_id" value={progetto.id} />
+                            <input type="hidden" name="direction" value="up" />
+                            <BottoneInvio
+                              disabled={i === 0}
+                              ariaLabel={`Sposta su «${nome}»`}
+                              className="border border-grey px-3 py-1 text-[16px] text-grey disabled:opacity-30"
+                            >
+                              ↑
+                            </BottoneInvio>
+                          </FormAzione>
+                          <FormAzione action={moveSection} semplice>
+                            <input type="hidden" name="id" value={s.id} />
+                            <input type="hidden" name="project_id" value={progetto.id} />
+                            <input type="hidden" name="direction" value="down" />
+                            <BottoneInvio
+                              disabled={i === sezioni.length - 1}
+                              ariaLabel={`Sposta giù «${nome}»`}
+                              className="border border-grey px-3 py-1 text-[16px] text-grey disabled:opacity-30"
+                            >
+                              ↓
+                            </BottoneInvio>
+                          </FormAzione>
+                          <FormAzione action={setSectionVisible} semplice>
+                            <input type="hidden" name="id" value={s.id} />
+                            <input type="hidden" name="project_id" value={progetto.id} />
+                            <input
+                              type="hidden"
+                              name="visible"
+                              value={s.visible ? "false" : "true"}
+                            />
+                            <BottoneInvio className="border border-grey px-3 py-1 text-[16px] text-grey">
+                              {s.visible ? "Nascondi" : "Mostra"}
+                            </BottoneInvio>
+                          </FormAzione>
+                          <FormAzione action={deleteSection} semplice>
+                            <input type="hidden" name="id" value={s.id} />
+                            <input type="hidden" name="project_id" value={progetto.id} />
+                            <BottoneInvio
+                              domanda={`Eliminare il blocco «${nome}»? Il suo contenuto non è recuperabile.`}
+                              className="px-3 py-1 text-[16px] text-grey underline"
+                            >
+                              Elimina
+                            </BottoneInvio>
+                          </FormAzione>
+                        </div>
+                      </div>
+
+                      {/* Chiuso di partenza: con venti blocchi aperti la pagina
+                          diventava lunga metri. Un blocco appena aggiunto, ancora
+                          vuoto, si apre da solo. Il form resta montato anche da
+                          chiuso, quindi le modifiche in corso non si perdono. */}
+                      <Ripiegabile
+                        id={`blocco-${s.id}`}
+                        aperto={Object.keys(s.content ?? {}).length === 0}
+                      >
+                        {schema?.hint && (
+                          <p className="mt-3 max-w-[720px] text-[14px] text-grey">
+                            {schema.hint}
+                          </p>
                         )}
-                        {!s.visible && (
-                          <span className="ml-3 border border-grey/60 px-2 py-0.5 text-[13px] text-grey">
-                            nascosto
-                          </span>
-                        )}
-                      </p>
-                      <p className="mt-1 truncate text-[15px] text-grey">
-                        {riassunto(s)}
-                      </p>
-                    </div>
-                    <div className="flex items-start gap-2">
-                      <FormAzione action={moveSection} semplice>
-                        <input type="hidden" name="id" value={s.id} />
-                        <input type="hidden" name="project_id" value={progetto.id} />
-                        <input type="hidden" name="direction" value="up" />
-                        <BottoneInvio
-                          disabled={i === 0}
-                          ariaLabel={`Sposta su «${nome}»`}
-                          className="border border-grey px-3 py-1 text-[16px] text-grey disabled:opacity-30"
-                        >
-                          ↑
-                        </BottoneInvio>
-                      </FormAzione>
-                      <FormAzione action={moveSection} semplice>
-                        <input type="hidden" name="id" value={s.id} />
-                        <input type="hidden" name="project_id" value={progetto.id} />
-                        <input type="hidden" name="direction" value="down" />
-                        <BottoneInvio
-                          disabled={i === sezioni.length - 1}
-                          ariaLabel={`Sposta giù «${nome}»`}
-                          className="border border-grey px-3 py-1 text-[16px] text-grey disabled:opacity-30"
-                        >
-                          ↓
-                        </BottoneInvio>
-                      </FormAzione>
-                      <FormAzione action={setSectionVisible} semplice>
-                        <input type="hidden" name="id" value={s.id} />
-                        <input type="hidden" name="project_id" value={progetto.id} />
-                        <input
-                          type="hidden"
-                          name="visible"
-                          value={s.visible ? "false" : "true"}
+                        {/* Il form si costruisce dai campi dello schema del tipo */}
+                        <SectionForm
+                          id={s.id}
+                          projectId={progetto.id}
+                          kind={s.kind}
+                          content={s.content}
                         />
-                        <BottoneInvio className="border border-grey px-3 py-1 text-[16px] text-grey">
-                          {s.visible ? "Nascondi" : "Mostra"}
-                        </BottoneInvio>
-                      </FormAzione>
-                      <FormAzione action={deleteSection} semplice>
-                        <input type="hidden" name="id" value={s.id} />
-                        <input type="hidden" name="project_id" value={progetto.id} />
-                        <BottoneInvio
-                          domanda={`Eliminare il blocco «${nome}»? Il suo contenuto non è recuperabile.`}
-                          className="px-3 py-1 text-[16px] text-grey underline"
-                        >
-                          Elimina
-                        </BottoneInvio>
-                      </FormAzione>
-                    </div>
-                  </div>
+                      </Ripiegabile>
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
 
-                  {/* Chiuso di partenza: con venti blocchi aperti la pagina
-                      diventava lunga metri. Un blocco appena aggiunto, ancora
-                      vuoto, si apre da solo. Il form resta montato anche da
-                      chiuso, quindi le modifiche in corso non si perdono. */}
-                  <Ripiegabile aperto={Object.keys(s.content ?? {}).length === 0}>
-                    {schema?.hint && (
-                      <p className="mt-3 max-w-[720px] text-[14px] text-grey">
-                        {schema.hint}
-                      </p>
-                    )}
-                    {/* Il form si costruisce dai campi dello schema del tipo */}
-                    <SectionForm
-                      id={s.id}
-                      projectId={progetto.id}
-                      kind={s.kind}
-                      content={s.content}
-                    />
-                  </Ripiegabile>
-                </li>
-              );
-            })}
-          </ol>
-        )}
+            <FormAzione action={addSection} className="mt-8 flex max-w-[720px] flex-col gap-3">
+              <input type="hidden" name="project_id" value={progetto.id} />
+              <span className="text-[16px] text-grey">Aggiungi un blocco in fondo</span>
+              <div className="flex flex-wrap gap-3">
+                <select
+                  name="kind"
+                  className="min-w-0 flex-1 border border-grey bg-background px-4 py-2 text-[18px]"
+                >
+                  {tipi.map((t) => (
+                    <option key={t.kind} value={t.kind}>
+                      {t.label}
+                    </option>
+                  ))}
+                </select>
+                <BottoneInvio className="border border-foreground px-5 py-2 text-[16px]">
+                  Aggiungi blocco
+                </BottoneInvio>
+              </div>
+            </FormAzione>
+          </section>
 
-        <FormAzione action={addSection} className="mt-8 flex max-w-[720px] flex-col gap-3">
-          <input type="hidden" name="project_id" value={progetto.id} />
-          <span className="text-[16px] text-grey">Aggiungi un blocco in fondo</span>
-          <div className="flex flex-wrap gap-3">
-            <select
-              name="kind"
-              className="min-w-0 flex-1 border border-grey bg-background px-4 py-2 text-[18px]"
-            >
-              {tipi.map((t) => (
-                <option key={t.kind} value={t.kind}>
-                  {t.label}
-                </option>
-              ))}
-            </select>
-            <BottoneInvio className="border border-foreground px-5 py-2 text-[16px]">
-              Aggiungi blocco
-            </BottoneInvio>
-          </div>
-        </FormAzione>
-      </section>
-
-      {/* Elimina progetto ----------------------------------------------- */}
-      <section className="mt-20 border-t border-grey/40 pt-8">
-        <FormAzione action={deleteProject} semplice>
-          <input type="hidden" name="id" value={progetto.id} />
-          <BottoneInvio
-            domanda={`Eliminare definitivamente «${progetto.title}», i suoi ${sezioni.length} blocchi e tutte le immagini caricate?\n\nNon si torna indietro.`}
-            className="text-[16px] text-grey underline"
-          >
-            Elimina questo progetto, i suoi blocchi e le sue immagini
-          </BottoneInvio>
-        </FormAzione>
-      </section>
+          {/* Elimina progetto ----------------------------------------------- */}
+          <section className="mt-20 border-t border-grey/40 pt-8">
+            <FormAzione action={deleteProject} semplice>
+              <input type="hidden" name="id" value={progetto.id} />
+              <BottoneInvio
+                domanda={`Eliminare definitivamente «${progetto.title}», i suoi ${sezioni.length} blocchi e tutte le immagini caricate?\n\nNon si torna indietro.`}
+                className="text-[16px] text-grey underline"
+              >
+                Elimina questo progetto, i suoi blocchi e le sue immagini
+              </BottoneInvio>
+            </FormAzione>
+          </section>
+        </div>
+      </div>
     </main>
   );
 }
