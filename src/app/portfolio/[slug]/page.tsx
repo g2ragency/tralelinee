@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { LineaHover } from "@/components/LineaHover";
-import { VideoInVista } from "@/components/sections/VideoInVista";
+import { VideoConPlay } from "@/components/sections/VideoConPlay";
 import { createClient } from "@/lib/supabase/server";
 import { immaginiFirmate, MISURE } from "@/lib/media";
 import { SchedaDati, getRenderer } from "@/lib/sections/render";
@@ -200,7 +200,8 @@ export default async function CaseStudyPage({
       {apertura && (
         <figure className="mt-[46px] aspect-video w-full overflow-hidden rounded-[15px] bg-box xl:mt-[60px] xl:rounded-[30px]">
           {apertura.video ? (
-            <VideoInVista
+            /* Col bottone play: parte al clic, con l'audio (01/12/2026). */
+            <VideoConPlay
               src={apertura.src}
               poster={apertura.poster}
               className="h-full w-full object-cover"
