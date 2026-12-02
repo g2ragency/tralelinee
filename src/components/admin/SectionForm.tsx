@@ -67,7 +67,7 @@ export function SectionForm({
   return (
     <FormAzione
       action={updateSection}
-      gruppo={`blocchi-${projectId}`}
+      gruppo={`progetto-${projectId}`}
       className="mt-4 flex flex-col gap-4"
     >
       <input type="hidden" name="id" value={id} />
@@ -195,7 +195,8 @@ export function SectionForm({
       {/* Pieno (Veronika, 02/12/2026): col solo bordo si confondeva coi
           bottoni dei campi e capitava di non vederlo. Bianco sul tema scuro,
           nero su quello chiaro, dove il bianco sparirebbe nello sfondo. Salva
-          anche gli altri blocchi modificati (vedi FormAzione). */}
+          anche gli altri blocchi modificati e i dati del progetto (vedi
+          FormAzione). */}
       <BottoneInvio
         className="self-start border border-foreground bg-foreground px-5 py-2 text-[16px] text-background"
       >

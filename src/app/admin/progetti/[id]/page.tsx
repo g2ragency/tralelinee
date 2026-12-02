@@ -163,7 +163,14 @@ export default async function BuilderPage({
           {/* Metadati -------------------------------------------------------- */}
           <section id="dati" data-blocco className="max-w-[720px] scroll-mt-24">
             <h2 className="text-[30px] tracking-[-1.2px]">Dati del progetto</h2>
-            <FormAzione action={updateProject} className="mt-6 flex flex-col gap-4">
+            {/* Nello stesso gruppo dei blocchi: «Salva i dati» salva anche i
+                blocchi modificati, e «Salva blocco» i dati (02/12/2026). */}
+            <FormAzione
+              action={updateProject}
+              gruppo={`progetto-${progetto.id}`}
+              tipo="dati"
+              className="mt-6 flex flex-col gap-4"
+            >
               <input type="hidden" name="id" value={progetto.id} />
               <label className="flex flex-col gap-2">
                 <span className="text-[16px] text-grey">Titolo</span>
@@ -280,7 +287,9 @@ export default async function BuilderPage({
                   className={classeInput}
                 />
               </label>
-              <BottoneInvio className="self-start border border-foreground px-5 py-2 text-[16px]">
+              {/* Pieno come «Salva blocco»: bianco sul tema scuro, nero sul
+                  chiaro. */}
+              <BottoneInvio className="self-start border border-foreground bg-foreground px-5 py-2 text-[16px] text-background">
                 Salva i dati
               </BottoneInvio>
             </FormAzione>
