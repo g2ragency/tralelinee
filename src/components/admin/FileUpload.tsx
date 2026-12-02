@@ -4,6 +4,8 @@ import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { eVideo, useAnteprime } from "./useAnteprime";
 import { caricaFile } from "./carica";
+import { Libreria, usaVoce } from "./Libreria";
+import type { Voce } from "@/lib/libreria";
 
 /*
   Caricamento diretto dal browser al bucket privato.
@@ -37,6 +39,7 @@ export function FileUpload({
 }) {
   const [path, setPath] = useState(defaultPath ?? "");
   const [stato, setStato] = useState<"idle" | "carico" | "errore">("idle");
+  const [libreria, setLibreria] = useState(false);
   const anteprima = useAnteprime(path && !eVideo(path) ? [path] : [])[path];
 
   async function onPick(e: React.ChangeEvent<HTMLInputElement>) {
@@ -51,6 +54,22 @@ export function FileUpload({
 
     setStato("carico");
     const destinazione = await caricaFile(supabase, projectId, file);
+    if (!destinazione) {
+      setStato("errore");
+      return;
+    }
+    setPath(destinazione);
+    onChange?.(destinazione);
+    setStato("idle");
+  }
+
+  /* Un file già caricato, dalla libreria: se viene da un altro progetto lo
+     si copia nella cartella di questo (vedi usaVoce). */
+  async function onLibreria([voce]: Voce[]) {
+    setLibreria(false);
+    if (!voce) return;
+    setStato("carico");
+    const destinazione = await usaVoce(projectId, voce);
     if (!destinazione) {
       setStato("errore");
       return;
@@ -75,6 +94,13 @@ export function FileUpload({
             className="hidden"
           />
         </label>
+        <button
+          type="button"
+          onClick={() => setLibreria(true)}
+          className="border border-grey px-4 py-2 text-[16px]"
+        >
+          Dalla libreria
+        </button>
 
         {stato === "carico" && (
           <span className="text-[16px] text-grey">Caricamento…</span>
@@ -112,6 +138,14 @@ export function FileUpload({
         )}
       </div>
       {hint && <span className="text-[14px] text-grey">{hint}</span>}
+      {libreria && (
+        <Libreria
+          projectId={projectId}
+          accept={accept}
+          onScegli={onLibreria}
+          onChiudi={() => setLibreria(false)}
+        />
+      )}
     </div>
   );
 }

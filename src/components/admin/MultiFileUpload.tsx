@@ -4,6 +4,8 @@ import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { eVideo, useAnteprime } from "./useAnteprime";
 import { caricaFile } from "./carica";
+import { Libreria, usaVoce } from "./Libreria";
+import type { Voce } from "@/lib/libreria";
 
 /*
   Caricamento di più immagini (carosello, gallerie).
@@ -29,6 +31,8 @@ export function MultiFileUpload({
 }) {
   const [paths, setPaths] = useState<string[]>(defaultPaths ?? []);
   const [stato, setStato] = useState<"idle" | "carico" | "errore">("idle");
+  const [libreria, setLibreria] = useState(false);
+  const accept = video ? "image/*,video/mp4,video/webm" : "image/*";
   const anteprime = useAnteprime(paths);
 
   async function onPick(e: React.ChangeEvent<HTMLInputElement>) {
@@ -55,6 +59,21 @@ export function MultiFileUpload({
     e.target.value = "";
   }
 
+  /* File già caricati, dalla libreria, nell'ordine in cui li si è scelti.
+     Uno già nell'elenco non si ripete. */
+  async function onLibreria(voci: Voce[]) {
+    setLibreria(false);
+    if (voci.length === 0) return;
+    setStato("carico");
+    const nuovi: string[] = [];
+    for (const voce of voci) {
+      const destinazione = await usaVoce(projectId, voce);
+      if (destinazione) nuovi.push(destinazione);
+    }
+    setPaths((p) => [...p, ...nuovi.filter((n, i) => !p.includes(n) && nuovi.indexOf(n) === i)]);
+    setStato(nuovi.length === voci.length ? "idle" : "errore");
+  }
+
   const sposta = (i: number, delta: number) =>
     setPaths((p) => {
       const j = i + delta;
@@ -74,12 +93,19 @@ export function MultiFileUpload({
           {video ? "Aggiungi immagini o video" : "Aggiungi immagini"}
           <input
             type="file"
-            accept={video ? "image/*,video/mp4,video/webm" : "image/*"}
+            accept={accept}
             multiple
             onChange={onPick}
             className="hidden"
           />
         </label>
+        <button
+          type="button"
+          onClick={() => setLibreria(true)}
+          className="border border-grey px-4 py-2 text-[16px]"
+        >
+          Dalla libreria
+        </button>
         {stato === "carico" && (
           <span className="text-[16px] text-grey">Caricamento…</span>
         )}
@@ -161,6 +187,15 @@ export function MultiFileUpload({
             </li>
           ))}
         </ol>
+      )}
+      {libreria && (
+        <Libreria
+          projectId={projectId}
+          accept={accept}
+          multipla
+          onScegli={onLibreria}
+          onChiudi={() => setLibreria(false)}
+        />
       )}
     </div>
   );
