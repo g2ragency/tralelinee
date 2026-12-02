@@ -189,7 +189,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     /*
       ScrollTrigger calcola le posizioni una volta e non si accorge se la
       pagina si allunga DOPO: un accordion aperto sposta tutto quello che sta
-      sotto, e i punti in cui il digit 01→06 cambia restano quelli del layout
+      sotto, e i punti in cui il digit 01→05 cambia restano quelli del layout
       vecchio. Aprendo più pannelli lo sfasamento si accumula fino a mostrare
       il numero della sezione sbagliata.
       Si osserva l'altezza del body e a variazione finita si rimisura tutto.

@@ -9,12 +9,14 @@ gsap.registerPlugin(ScrollTrigger);
 
 /*
   A4/A5 — Capabilities: UN solo numero gigante pinnato a sinistra (digit
-  sticky) che cambia testo 01→06 a ogni sezione mentre si scorre (come il
+  sticky) che cambia testo 01→05 a ogni sezione mentre si scorre (come il
   sito live: numberText aggiornato al trigger "top" di ogni sezione),
   visibile solo dentro la sezione. Accordion di sottovoci con icona "+"
   (un solo pannello aperto per sezione).
   Titoli/sottovoci verbatim dal Figma definitivo (1230:2206), descrizioni
   degli accordion dal sito live (assenti nel Figma).
+  La sesta sezione, «Futures Policy LAB», è stata tolta su richiesta di
+  Veronika (02/12/2026).
 */
 type Item = { t: string; d: string };
 type Cap = { num: string; title: string; items: Item[] };
@@ -72,16 +74,6 @@ const SECTIONS: Cap[] = [
       { t: "Hybrid Reality Events", d: "Eventi fisici con tecnologie immersive" },
       { t: "Brand Fiction Installations", d: "Spazi esperienziali creativi ad alto contenuto ingaggiante" },
       { t: "Speculative Product Launches", d: "Lanci prodotto con elementi di design fiction" },
-    ],
-  },
-  {
-    num: "06",
-    title: "Futures Policy LAB",
-    items: [
-      { t: "Futures Regulatory Scanner", d: "Monitoraggio e anticipazione dell’evoluzione normativa" },
-      { t: "Policy Workshops", d: "Laboratori interattivi con stakeholder e decisori sugli attuali e futuri contesti normativi" },
-      { t: "Regulatory Future Narratives", d: "Narrative per influenzare policy maker attraverso elaborazione di scenari strategici futuri" },
-      { t: "Impact Assessment Speculativo", d: "Valutazione impatti regolatori con metodologie speculative" },
     ],
   },
 ];
@@ -178,7 +170,7 @@ export function Capabilities() {
 
     const ctx = gsap.context(() => {
       /*
-        UN solo numero: ogni sezione aggiorna il testo del digit (01→06 e
+        UN solo numero: ogni sezione aggiorna il testo del digit (01→05 e
         ritorno) quando il suo titolo arriva ALL'ALTEZZA del numero, che sta
         fermo a 100px dall'alto — non quando passa la meta' dello schermo,
         dove il numero cambiava con il titolo ancora mezzo schermo piu' giu'.
@@ -222,7 +214,7 @@ export function Capabilities() {
       </div>
 
       {/* Desktop: digit unico pinnato a sinistra + colonna sezioni a destra.
-          Il numero è sticky per l'intera pila e il suo testo cambia 01→06. */}
+          Il numero è sticky per l'intera pila e il suo testo cambia 01→05. */}
       <div className="xl:grid xl:grid-cols-[385px_1fr]">
         <div className="hidden xl:block">
           <p

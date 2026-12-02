@@ -69,7 +69,7 @@ export default function Home() {
       {/* Metodo — intro e le quattro voci (A6) */}
       <Metodo />
 
-      {/* Capabilities — digit sticky 01→06 (A4/A5) */}
+      {/* Capabilities — digit sticky 01→05 (A4/A5) */}
       {/* Clienti: fila di loghi che scorre (A8) */}
       <Clienti />
 
