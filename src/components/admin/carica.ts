@@ -81,7 +81,84 @@ export async function caricaFile(
   }
 
   const ext = file.name.toLowerCase().match(/\.[a-z0-9]+$/)?.[0] ?? "";
+
+  /*
+    Video: accanto al file si carica l'anteprima «nome.w1920h1080.poster.webp»,
+    il primo fotogramma, e le misure finiscono nel nome come per le foto
+    (Veronika, 02/12/2026). Le pagine non scaricano i video finché non
+    servono e intanto mostrano l'anteprima: senza, si vedrebbe un riquadro
+    vuoto. Se il browser non sa leggere il video (es. un .mov HEVC su
+    Chrome) si carica com'è, senza anteprima: non è un errore.
+  */
+  if (file.type.startsWith("video/")) {
+    const fotogramma = await primoFotogramma(file);
+    const misura = fotogramma ? `.w${fotogramma.w}h${fotogramma.h}` : "";
+    const path = base + misura + ext;
+    const { error } = await bucket.upload(path, file, { upsert: false });
+    if (error) return null;
+    if (fotogramma) {
+      await bucket.upload(`${base}${misura}.poster.webp`, fotogramma.blob, {
+        contentType: fotogramma.blob.type,
+        cacheControl: "31536000",
+      });
+    }
+    return path;
+  }
+
   const path = base + ext;
   const { error } = await bucket.upload(path, file, { upsert: false });
   return error ? null : path;
+}
+
+/* Il fotogramma a 0,1s di un video, largo al massimo 1920px, e le misure
+   del video. Null se il browser non riesce a leggerlo entro 15 secondi. */
+async function primoFotogramma(
+  file: File,
+): Promise<{ blob: Blob; w: number; h: number } | null> {
+  const url = URL.createObjectURL(file);
+  const v = document.createElement("video");
+  v.muted = true;
+  v.playsInline = true;
+  v.preload = "auto";
+  const evento = (nome: "loadeddata" | "seeked") =>
+    new Promise<void>((ok, ko) => {
+      const tempo = setTimeout(() => ko(new Error("tempo scaduto")), 15000);
+      v.addEventListener(nome, () => (clearTimeout(tempo), ok()), { once: true });
+      v.addEventListener("error", () => (clearTimeout(tempo), ko(v.error)), {
+        once: true,
+      });
+    });
+  try {
+    const dati = evento("loadeddata");
+    v.src = url;
+    await dati;
+    if (!v.videoWidth || !v.videoHeight) return null;
+    const cercato = evento("seeked");
+    v.currentTime = Math.min(0.1, v.duration || 0);
+    await cercato;
+
+    const w = Math.min(v.videoWidth, 1920);
+    const h = Math.round((v.videoHeight * w) / v.videoWidth);
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    canvas.getContext("2d")!.drawImage(v, 0, 0, w, h);
+    const blob = await new Promise<Blob | null>((ok) =>
+      canvas.toBlob(ok, "image/webp", 0.82),
+    );
+    // Safari non scrive WebP: un JPEG va bene lo stesso, conta il Content-Type.
+    const finale =
+      blob?.type === "image/webp"
+        ? blob
+        : await new Promise<Blob | null>((ok) =>
+            canvas.toBlob(ok, "image/jpeg", 0.85),
+          );
+    return finale ? { blob: finale, w: v.videoWidth, h: v.videoHeight } : null;
+  } catch {
+    return null;
+  } finally {
+    v.removeAttribute("src");
+    v.load();
+    URL.revokeObjectURL(url);
+  }
 }

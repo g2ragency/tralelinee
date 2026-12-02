@@ -11,6 +11,7 @@ import { Carosello } from "@/components/sections/Carosello";
 import { FilaBox } from "@/components/sections/GrigliaNumeri";
 import { Loghi } from "@/components/sections/Loghi";
 import { VideoInVista } from "@/components/sections/VideoInVista";
+import { VideoConPlay } from "@/components/sections/VideoConPlay";
 import { CaroselloScorrimento } from "@/components/sections/CaroselloScorrimento";
 import { raggruppa } from "./griglia";
 import type { SectionContent } from "./schema";
@@ -38,6 +39,8 @@ export type ProjectInfo = {
 export type SectionRenderer = (props: {
   content: SectionContent;
   project: ProjectInfo;
+  /* Il blocco fa da hero: è il primo e il progetto non ha un'apertura. */
+  apertura?: boolean;
 }) => ReactNode | Promise<ReactNode>;
 
 const s = (v: unknown) => (typeof v === "string" ? v : "");
@@ -64,7 +67,13 @@ function embedUrl(raw: string): string | null {
   L'immagine resta caricata a 16:9 e si taglia un po' in alto e in basso.
   Da mobile resta 16:9: lì è alto appena 210px circa.
 */
-async function MediaRender({ content }: { content: SectionContent }) {
+async function MediaRender({
+  content,
+  apertura = false,
+}: {
+  content: SectionContent;
+  apertura?: boolean;
+}) {
   const tipo = s(content.tipo) || "immagine";
   const alt = s(content.alt);
   const base =
@@ -91,36 +100,55 @@ async function MediaRender({ content }: { content: SectionContent }) {
   }
 
   if (tipo === "video_file") {
-    const [src, poster] = await Promise.all([
-      signedUrl(s(content.video) || null),
+    const [[video], scelta] = await Promise.all([
+      immaginiFirmate([s(content.video) || null]),
       signedUrl(s(content.poster) || null),
     ]);
-    if (!src) return null;
-    /* In loop: le animazioni del Figma (sigle, loop di marchio) girano da
-       sole come una GIF. Senza audio, altrimenti il browser non le avvia. */
-    const loop = s(content.modo) === "loop";
-    if (loop) {
+    if (!video) return null;
+    const { src } = video;
+    /* L'anteprima scelta a mano; se manca, quella che l'admin crea da solo
+       caricando il video (il primo fotogramma). */
+    const poster = scelta ?? video.poster;
+
+    /*
+      Primo blocco di un case study senza apertura: è la hero, e lì il
+      video non parte da solo né si scarica finché non si clicca il play,
+      qualunque riproduzione sia stata scelta (Veronika, 02/12/2026).
+    */
+    if (apertura) {
       return (
         <figure className={cornice}>
-          <VideoInVista
+          <VideoConPlay
             src={src}
-            poster={poster ?? undefined}
+            poster={poster}
             className="absolute inset-0 h-full w-full object-cover"
           />
         </figure>
       );
     }
+
+    /* In loop: le animazioni del Figma (sigle, loop di marchio) girano da
+       sole come una GIF. Senza audio, altrimenti il browser non le avvia. */
+    if (s(content.modo) === "loop") {
+      return (
+        <figure className={cornice}>
+          <VideoInVista
+            src={src}
+            poster={poster}
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        </figure>
+      );
+    }
+    /* Con i comandi: niente da scaricare finché non si preme play. */
     return (
       <figure className={cornice}>
         <video
           src={src}
-          poster={poster ?? undefined}
-          controls={!loop}
-          autoPlay={loop}
-          muted={loop}
-          loop={loop}
+          poster={poster}
+          controls
           playsInline
-          preload={loop ? "auto" : "metadata"}
+          preload="none"
           aria-label={alt || undefined}
           className="absolute inset-0 h-full w-full object-cover"
         />
@@ -139,7 +167,9 @@ async function MediaRender({ content }: { content: SectionContent }) {
         src={im.src}
         srcSet={im.srcSet}
         sizes={MISURE.piena}
-        loading="lazy"
+        /* Da hero è la prima cosa che si vede: si scarica per prima. */
+        loading={apertura ? "eager" : "lazy"}
+        fetchPriority={apertura ? "high" : undefined}
         decoding="async"
         alt={alt}
         className="absolute inset-0 h-full w-full object-cover"

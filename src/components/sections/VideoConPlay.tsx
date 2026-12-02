@@ -1,15 +1,25 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { dopoIlCaricamento } from "./dopoIlCaricamento";
 
 /*
-  Video con il bottone play al centro, per l'apertura dei progetti (icona di
+  Video con il bottone play al centro, per la hero dei progetti (icona di
   Veronika, 01/12/2026).
 
   A differenza di VideoInVista non parte da solo: lo avvia chi guarda, e
   proprio perché c'è un clic può avere l'audio (i browser avviano da soli
   solo i video muti). Un clic sul video lo mette in pausa e il bottone
   torna; torna anche a video finito, e il clic successivo riparte da capo.
+
+  Si scarica solo al clic (Veronika, 02/12/2026): fino ad allora il video
+  non ha nemmeno l'indirizzo e si vede l'anteprima, che è una foto leggera.
+  L'indirizzo si assegna dentro il clic e non con uno stato di React: Safari
+  su iPhone fa partire l'audio solo se `play()` arriva dal gesto stesso.
+
+  Senza anteprima (i video caricati prima che l'admin la creasse da solo) il
+  riquadro resterebbe vuoto: lì, a pagina caricata, si scarica solo quanto
+  basta per il primo fotogramma («#t=0.1»).
 */
 export function VideoConPlay({
   src,
@@ -22,6 +32,23 @@ export function VideoConPlay({
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [inCorso, setInCorso] = useState(false);
+  /* Il video ha già un indirizzo (dal clic o dal primo fotogramma). */
+  const avviato = useRef(false);
+
+  useEffect(() => {
+    if (poster) return;
+    let annullato = false;
+    dopoIlCaricamento().then(() => {
+      const v = ref.current;
+      if (annullato || !v || avviato.current) return;
+      avviato.current = true;
+      v.preload = "metadata";
+      v.src = `${src}#t=0.1`;
+    });
+    return () => {
+      annullato = true;
+    };
+  }, [src, poster]);
 
   const alterna = () => {
     const v = ref.current;
@@ -30,6 +57,11 @@ export function VideoConPlay({
       v.pause();
       return;
     }
+    if (!avviato.current) {
+      avviato.current = true;
+      v.src = src;
+    }
+    v.preload = "auto";
     // Se il browser rifiuta l'audio, meglio partire muti che non partire.
     v.play().catch(() => {
       v.muted = true;
@@ -41,12 +73,9 @@ export function VideoConPlay({
     <div className="relative h-full w-full">
       <video
         ref={ref}
-        /* Senza anteprima, Safari su iPhone mostra un riquadro nero finché il
-           video non parte: «#t=0.1» gli fa disegnare il primo fotogramma. */
-        src={poster ? src : `${src}#t=0.1`}
         poster={poster}
         playsInline
-        preload="metadata"
+        preload="none"
         onPlay={() => setInCorso(true)}
         onPause={() => setInCorso(false)}
         onEnded={() => setInCorso(false)}

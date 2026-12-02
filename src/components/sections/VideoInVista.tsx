@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { dopoIlCaricamento } from "./dopoIlCaricamento";
 
 /*
   Video in loop che gira solo quando si vede.
@@ -9,6 +10,12 @@ import { useEffect, useRef } from "react";
   terrebbero occupato il decodificatore anche fuori dallo schermo, e lo
   scorrimento tornerebbe a scattare. Qui il video non si scarica finché non
   si avvicina (preload none), parte entrando in vista e si ferma uscendo.
+
+  E prima ancora aspetta la pagina (Veronika, 02/12/2026): finché testi e
+  foto non sono arrivati il video non ha nemmeno l'indirizzo, quindi il
+  browser non può scaricarne neanche un pezzo. Si vede l'anteprima, che è
+  una foto. Fa eccezione il video della hero (preload "auto"): è la prima
+  cosa della pagina e deve partire subito.
 
   Muto, perché i browser avviano da soli solo i video senza audio. Chi ha
   chiesto meno animazioni vede l'anteprima ferma.
@@ -30,10 +37,23 @@ export function VideoInVista({
   className?: string;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
+  const subito = preload === "auto";
+  const [pronta, setPronta] = useState(subito);
+
+  useEffect(() => {
+    if (subito) return;
+    let annullato = false;
+    dopoIlCaricamento().then(() => {
+      if (!annullato) setPronta(true);
+    });
+    return () => {
+      annullato = true;
+    };
+  }, [subito]);
 
   useEffect(() => {
     const v = ref.current;
-    if (!v) return;
+    if (!v || !pronta) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     v.muted = true;
     const osserva = new IntersectionObserver(
@@ -41,17 +61,18 @@ export function VideoInVista({
         if (e.isIntersecting) v.play().catch(() => {});
         else v.pause();
       },
-      // parte poco prima di entrare, così il primo fotogramma è già pronto
-      { rootMargin: "200px 0px" },
+      /* Parte mezza schermata prima di entrare: il tempo di scaricare
+         l'inizio, così quando arriva è già in movimento. */
+      { rootMargin: "50% 0px" },
     );
     osserva.observe(v);
     return () => osserva.disconnect();
-  }, []);
+  }, [pronta]);
 
   return (
     <video
       ref={ref}
-      src={sorgenti ? undefined : src}
+      src={sorgenti || !pronta ? undefined : src}
       poster={poster}
       muted
       loop
@@ -60,9 +81,10 @@ export function VideoInVista({
       aria-hidden
       className={className}
     >
-      {sorgenti?.map((s) => (
-        <source key={s.src} src={s.src} media={s.media} type="video/mp4" />
-      ))}
+      {pronta &&
+        sorgenti?.map((s) => (
+          <source key={s.src} src={s.src} media={s.media} type="video/mp4" />
+        ))}
     </video>
   );
 }

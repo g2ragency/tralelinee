@@ -227,7 +227,7 @@ export default async function BuilderPage({
                 defaultPath={progetto.hero_path ?? ""}
                 accept="image/*,video/mp4,video/webm"
                 label="Apertura della pagina (facoltativa)"
-                hint="Immagine o video in cima alla pagina del progetto, sotto il titolo. Diversa dalla copertina. Formato 16:9, almeno 2720×1530: da desktop il riquadro è più basso (21:9) e si taglia un po' in alto e in basso, quindi niente testi o dettagli importanti vicino ai bordi. I video partono al clic sul bottone play, con l'audio. Vuota, la pagina parte dal titolo e poi dai blocchi."
+                hint="Immagine o video in cima alla pagina del progetto, sotto il titolo. Diversa dalla copertina. Formato 16:9, almeno 2720×1530: da desktop il riquadro è più basso (21:9) e si taglia un po' in alto e in basso, quindi niente testi o dettagli importanti vicino ai bordi. I video partono al clic sul bottone play, con l'audio, e solo allora si scaricano: prima si vede il primo fotogramma. Vuota, la pagina parte dal titolo e poi dai blocchi."
               />
               <label className="flex flex-col gap-2">
                 <span className="text-[16px] text-grey">Cliente</span>

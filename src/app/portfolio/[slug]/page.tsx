@@ -201,7 +201,8 @@ export default async function CaseStudyPage({
       {apertura && (
         <figure className="mt-[46px] aspect-video w-full overflow-hidden rounded-[15px] bg-box xl:mt-[60px] xl:aspect-[21/9] xl:rounded-[30px]">
           {apertura.video ? (
-            /* Col bottone play: parte al clic, con l'audio (01/12/2026). */
+            /* Col bottone play: parte al clic, con l'audio (01/12/2026), e
+               solo allora si scarica (02/12/2026). */
             <VideoConPlay
               src={apertura.src}
               poster={apertura.poster}
@@ -256,7 +257,13 @@ export default async function CaseStudyPage({
                       : stacco(s.kind, sezioni[i - 1]?.kind)
                 }
               >
-                <Render content={s.content} project={progetto} />
+                {/* Senza apertura, il primo blocco fa da hero: se è un
+                    video, prende il bottone play (02/12/2026). */}
+                <Render
+                  content={s.content}
+                  project={progetto}
+                  apertura={i === 0 && !apertura}
+                />
               </div>
             );
           })}
