@@ -345,7 +345,7 @@ export const SCHEMAS: Record<string, SectionSchema> = {
   */
   "video-tre": {
     label: "Tre video affiancati",
-    hint: "Tre riquadri uno accanto all'altro, alti quanto il blocco «Video, o immagine singola»: da desktop ognuno è circa 440×583 (quasi 3:4, verticale), quindi i video si tagliano al centro. Partono da soli, in loop e senza audio, quando sono sullo schermo. Un riquadro senza video resta grigio.",
+    hint: "Tre riquadri uno accanto all'altro, alti quanto il blocco «Video, o immagine singola»: da desktop ognuno è circa 440×583 (quasi 3:4, verticale), quindi i video si tagliano al centro. Da telefono vanno uno sotto l'altro, con le stesse proporzioni. Partono da soli, in loop e senza audio, quando sono sullo schermo. Un riquadro senza video resta grigio.",
     fields: [
       {
         name: "video1",

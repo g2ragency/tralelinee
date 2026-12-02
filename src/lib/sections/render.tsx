@@ -495,22 +495,28 @@ function ConclusioniRender({ content }: { content: SectionContent }) {
 /*
   Tre video affiancati — la chiusura dei case study.
 
-  Il contenitore ha le proporzioni del blocco Media (16:9 da mobile, 21:9 da
+  Il contenitore ha le proporzioni del blocco Media (16:9 da tablet, 21:9 da
   desktop) e le tre colonne ne prendono tutta l'altezza: così i tre riquadri
-  sono alti esattamente quanto il riquadro unico che sostituiscono, a ogni
-  larghezza. In loop e muti come i video del blocco Immagini; senza video la
-  cella resta grigia, come gli altri riquadri vuoti.
+  sono alti esattamente quanto il riquadro unico che sostituiscono. In loop e
+  muti come i video del blocco Immagini; senza video la cella resta grigia,
+  come gli altri riquadri vuoti.
+
+  Da telefono uno sotto l'altro (Veronika, 02/12/2026), a tutta larghezza e
+  con le proporzioni che hanno da desktop, 440×583: il video si taglia allo
+  stesso modo su ogni schermo. Affiancati, lì erano tre strisce di 117px.
+  Da tablet in su tornano affiancati: impilati a 1024px sarebbero alti
+  1300px l'uno.
 */
 async function VideoTreRender({ content }: { content: SectionContent }) {
   const video = await immaginiFirmate(
     ["video1", "video2", "video3"].map((k) => s(content[k]) || null),
   );
   return (
-    <section className="grid aspect-video grid-cols-3 gap-[10px] xl:aspect-[21/9] xl:gap-[20px]">
+    <section className="grid gap-[10px] md:aspect-video md:grid-cols-3 xl:aspect-[21/9] xl:gap-[20px]">
       {video.map((v, i) => (
         <div
           key={i}
-          className="relative overflow-hidden rounded-[15px] bg-box xl:rounded-[30px]"
+          className="relative aspect-[440/583] overflow-hidden rounded-[15px] bg-box md:aspect-auto xl:rounded-[30px]"
         >
           {v?.video && (
             <VideoInVista
