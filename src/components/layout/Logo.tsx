@@ -10,6 +10,13 @@ const LETTERE = ["T", "L", "L"];
    della finestra e non nell'header. */
 export function Logo({ compatto }: { compatto?: boolean }) {
   const barra = compatto ? "px-[9px]" : "px-[5px] xl:px-[8px]";
+  /*
+    Da desktop la prima barra parte dal bordo dei contenuti (Veronika,
+    02/12/2026): con lo spazio a sinistra e il margine interno del carattere
+    il segno cadeva 10px più a destra di foto e testi. Niente spazio prima,
+    e -2px per il margine del carattere a 24px (misurato sui pixel).
+  */
+  const prima = compatto ? barra : "px-[5px] xl:-ml-[2px] xl:pl-0 xl:pr-[8px]";
 
   return (
     <Link
@@ -25,7 +32,7 @@ export function Logo({ compatto }: { compatto?: boolean }) {
     >
       {LETTERE.map((lettera, i) => (
         <span key={i} className="flex items-baseline">
-          <span className={barra}>|</span>
+          <span className={i === 0 ? prima : barra}>|</span>
           <span>{lettera}</span>
         </span>
       ))}
