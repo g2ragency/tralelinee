@@ -29,12 +29,24 @@ import type { Esito } from "@/lib/esito";
   usato») si perdeva proprio quello che si era appena scritto. Lo stato di
   attesa arriva a BottoneInvio da InvioInCorso, perché useFormStatus vede solo
   gli invii fatti con l'attributo.
+
+  I form di uno stesso `gruppo` (i blocchi di un progetto) si salvano
+  insieme (Veronika, 02/12/2026): «Salva blocco» invia anche gli altri
+  blocchi con modifiche in sospeso. Con venti blocchi capitava di
+  modificarne due, salvarne uno e perdere l'altro.
 */
 
 export const InvioInCorso = createContext<boolean | null>(null);
 
 const sospesi = new Set<symbol>();
 let ascoltoUscita = false;
+
+/* Gli altri form del gruppo: se hanno modifiche e se si possono inviare. */
+type Membro = {
+  inSospeso: () => boolean;
+  invia: () => "inviato" | "vuoto" | "occupato";
+};
+const gruppi = new Map<string, Set<Membro>>();
 
 function avvisaPrimaDiUscire() {
   if (ascoltoUscita || typeof window === "undefined") return;
@@ -58,17 +70,58 @@ export function FormAzione({
      di «non salvato» da segnalare, e un «Salvato» accanto a una freccia è
      solo rumore. Gli errori invece si mostrano sempre. */
   semplice = false,
+  /* Form che si salvano insieme: vedi sopra. */
+  gruppo,
 }: {
   action: (prev: Esito, formData: FormData) => Promise<Esito>;
   className?: string;
   children: React.ReactNode;
   semplice?: boolean;
+  gruppo?: string;
 }) {
   const [esito, formAction, pending] = useActionState(action, undefined);
   const ref = useRef<HTMLFormElement>(null);
   const base = useRef<string>("");
   const id = useRef(Symbol());
   const [modificato, setModificato] = useState(false);
+  /* Gli altri blocchi dell'ultimo salvataggio: quanti sono partiti e quanti
+     no per un campo obbligatorio vuoto. */
+  const [insieme, setInsieme] = useState({ inviati: 0, vuoti: 0 });
+  const membro = useRef<Membro | null>(null);
+  const azione = useRef(formAction);
+  const inCorso = useRef(pending);
+  useEffect(() => {
+    azione.current = formAction;
+    inCorso.current = pending;
+  });
+
+  useEffect(() => {
+    const form = ref.current;
+    if (!gruppo || semplice || !form) return;
+    const io: Membro = {
+      inSospeso: () => fotografia(form) !== base.current,
+      /* Con un campo obbligatorio vuoto non parte: si apre il blocco, dove
+         resta «Modifiche non salvate», e chi ha cliccato lo legge nel
+         messaggio. */
+      invia: () => {
+        if (inCorso.current) return "occupato";
+        if (!form.checkValidity()) {
+          form.closest("details:not([open])")?.setAttribute("open", "");
+          return "vuoto";
+        }
+        const dati = new FormData(form);
+        startTransition(() => azione.current(dati));
+        return "inviato";
+      },
+    };
+    membro.current = io;
+    const membri = gruppi.get(gruppo) ?? new Set<Membro>();
+    membri.add(io);
+    gruppi.set(gruppo, membri);
+    return () => {
+      membri.delete(io);
+    };
+  }, [gruppo, semplice]);
 
   useEffect(() => {
     if (semplice) return;
@@ -103,6 +156,12 @@ export function FormAzione({
     };
   }, [semplice]);
 
+  /* Un errore in un blocco chiuso, partito col salvataggio di un altro, non
+     lo vedrebbe nessuno: si apre il blocco. */
+  useEffect(() => {
+    if (esito?.errore) ref.current?.closest("details:not([open])")?.setAttribute("open", "");
+  }, [esito]);
+
   // Dopo un salvataggio riuscito il nuovo punto di partenza è quello attuale.
   useEffect(() => {
     if (semplice || !esito?.ok || !ref.current) return;
@@ -120,6 +179,15 @@ export function FormAzione({
         if (pending) return;
         const dati = new FormData(e.currentTarget);
         startTransition(() => formAction(dati));
+        if (!gruppo) return;
+        const conto = { inviati: 0, vuoti: 0 };
+        for (const m of gruppi.get(gruppo) ?? []) {
+          if (m === membro.current || !m.inSospeso()) continue;
+          const r = m.invia();
+          if (r === "inviato") conto.inviati++;
+          if (r === "vuoto") conto.vuoti++;
+        }
+        setInsieme(conto);
       }}
     >
       <InvioInCorso.Provider value={pending}>{children}</InvioInCorso.Provider>
@@ -133,7 +201,21 @@ export function FormAzione({
       )}
       {!semplice && (modificato || esito?.ok) && (
         <p aria-live="polite" className="text-[15px] text-grey">
-          {modificato ? "Modifiche non salvate" : esito?.ok}
+          {modificato
+            ? "Modifiche non salvate"
+            : `${esito?.ok}${
+                insieme.inviati === 0
+                  ? ""
+                  : insieme.inviati === 1
+                    ? " Salvato anche un altro blocco modificato."
+                    : ` Salvati anche altri ${insieme.inviati} blocchi modificati.`
+              }${
+                insieme.vuoti === 0
+                  ? ""
+                  : insieme.vuoti === 1
+                    ? " Un altro blocco modificato non è stato salvato perché ha un campo obbligatorio vuoto: l'ho aperto."
+                    : ` Altri ${insieme.vuoti} blocchi modificati non sono stati salvati perché hanno un campo obbligatorio vuoto: li ho aperti.`
+              }`}
         </p>
       )}
     </form>
