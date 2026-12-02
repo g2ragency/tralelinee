@@ -7,9 +7,9 @@ import { dopoIlCaricamento } from "./dopoIlCaricamento";
   Video con il bottone play al centro, per la hero dei progetti (icona di
   Veronika, 01/12/2026).
 
-  A differenza di VideoInVista non parte da solo: lo avvia chi guarda. Un
-  clic sul video lo mette in pausa e il bottone torna; torna anche a video
-  finito, e il clic successivo riparte da capo.
+  A differenza di VideoInVista non parte da solo: lo avvia chi guarda. Una
+  volta partito gira in loop e non si ferma più (Veronika, 02/12/2026): solo
+  un clic sul video lo mette in pausa, e allora il bottone torna.
 
   Senza audio (Veronika, 02/12/2026): all'inizio partiva col volume, ora
   resta muto anche dopo il clic, come i video in loop più sotto.
@@ -74,11 +74,11 @@ export function VideoConPlay({
         ref={ref}
         poster={poster}
         muted
+        loop
         playsInline
         preload="none"
         onPlay={() => setInCorso(true)}
         onPause={() => setInCorso(false)}
-        onEnded={() => setInCorso(false)}
         className={className}
       />
       {/* Tutto il riquadro è il bottone: da fermo mostra l'icona, durante la
