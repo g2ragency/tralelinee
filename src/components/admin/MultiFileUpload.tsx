@@ -4,7 +4,7 @@ import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { eVideo, useAnteprime } from "./useAnteprime";
 import { caricaFile } from "./carica";
-import { Libreria, usaVoce } from "./Libreria";
+import { Libreria } from "./Libreria";
 import type { Voce } from "@/lib/libreria";
 
 /*
@@ -48,7 +48,7 @@ export function MultiFileUpload({
     setStato("carico");
     const nuovi: string[] = [];
     for (const file of files) {
-      const destinazione = await caricaFile(supabase, projectId, file);
+      const destinazione = await caricaFile(supabase, file);
       if (!destinazione) break;
       nuovi.push(destinazione);
     }
@@ -59,19 +59,11 @@ export function MultiFileUpload({
     e.target.value = "";
   }
 
-  /* File già caricati, dalla libreria, nell'ordine in cui li si è scelti.
-     Uno già nell'elenco non si ripete. */
-  async function onLibreria(voci: Voce[]) {
+  /* File già caricati, dalla libreria, nell'ordine in cui li si è scelti:
+     si usano dove sono, senza copiarli. Uno già nell'elenco non si ripete. */
+  function onLibreria(voci: Voce[]) {
     setLibreria(false);
-    if (voci.length === 0) return;
-    setStato("carico");
-    const nuovi: string[] = [];
-    for (const voce of voci) {
-      const destinazione = await usaVoce(projectId, voce);
-      if (destinazione) nuovi.push(destinazione);
-    }
-    setPaths((p) => [...p, ...nuovi.filter((n, i) => !p.includes(n) && nuovi.indexOf(n) === i)]);
-    setStato(nuovi.length === voci.length ? "idle" : "errore");
+    setPaths((p) => [...p, ...voci.map((v) => v.percorso).filter((n) => !p.includes(n))]);
   }
 
   const sposta = (i: number, delta: number) =>

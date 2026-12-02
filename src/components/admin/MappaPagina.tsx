@@ -37,9 +37,10 @@ const testoPuro = (v: unknown) =>
 const righePer = (v: unknown, perRiga = 70, massimo = 9) =>
   Math.min(massimo, Math.max(1, Math.ceil(testoPuro(v).length / perRiga)));
 
-/* Tutti i file del progetto citati nel contenuto, ovunque stiano. */
+/* Tutti i file citati nel contenuto, ovunque stiano: nella libreria comune
+   o nelle cartelle di progetto di prima. */
 function percorsi(v: unknown, trovati: string[] = []): string[] {
-  if (typeof v === "string" && v.startsWith("progetti/")) trovati.push(v);
+  if (typeof v === "string" && /^(libreria|progetti)\//.test(v)) trovati.push(v);
   else if (Array.isArray(v)) v.forEach((x) => percorsi(x, trovati));
   else if (v && typeof v === "object")
     Object.values(v).forEach((x) => percorsi(x, trovati));

@@ -433,10 +433,10 @@ export default async function BuilderPage({
             <FormAzione action={deleteProject} semplice>
               <input type="hidden" name="id" value={progetto.id} />
               <BottoneInvio
-                domanda={`Eliminare definitivamente «${progetto.title}», i suoi ${sezioni.length} blocchi e tutte le immagini caricate?\n\nNon si torna indietro.`}
+                domanda={`Eliminare definitivamente «${progetto.title}» e i suoi ${sezioni.length} blocchi?\n\nLe foto e i video restano nella libreria: si possono riusare altrove o eliminare da lì.\n\nNon si torna indietro.`}
                 className="text-[16px] text-grey underline"
               >
-                Elimina questo progetto, i suoi blocchi e le sue immagini
+                Elimina questo progetto e i suoi blocchi
               </BottoneInvio>
             </FormAzione>
           </section>

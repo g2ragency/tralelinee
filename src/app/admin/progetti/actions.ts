@@ -7,7 +7,6 @@ import { isSuperAdmin } from "@/lib/auth";
 import { sanitizeBySchema } from "@/lib/sections/sanitize";
 import { contenutoDaForm } from "@/lib/sections/contenuto";
 import { nessunaRiga, spiega, type Esito } from "@/lib/esito";
-import { BUCKET } from "@/lib/media";
 
 /*
   Azioni del builder. I controlli qui servono all'interfaccia: la barriera
@@ -93,39 +92,14 @@ async function inFondo(supabase: Supabase) {
 }
 
 /*
-  Ricopia un valore (colonna o contenuto jsonb di un blocco) sostituendo la
-  cartella dei file del progetto originale con quella della copia. Annota i
-  file trovati, per sapere quali copiare.
-*/
-function cambiaCartella(
-  v: unknown,
-  da: string,
-  a: string,
-  usati: Set<string>,
-): unknown {
-  if (typeof v === "string") {
-    if (!v.startsWith(da)) return v;
-    usati.add(v.slice(da.length));
-    return a + v.slice(da.length);
-  }
-  if (Array.isArray(v)) return v.map((x) => cambiaCartella(x, da, a, usati));
-  if (v && typeof v === "object")
-    return Object.fromEntries(
-      Object.entries(v).map(([k, x]) => [k, cambiaCartella(x, da, a, usati)]),
-    );
-  return v;
-}
-
-/*
-  Copia di un progetto: dati, blocchi e file. Nasce come bozza in fondo
+  Copia di un progetto: dati e blocchi. Nasce come bozza in fondo
   all'elenco e si apre subito, per cambiarle titolo e contenuti.
 
-  I file si COPIANO nella cartella della copia invece di condividerli:
-  eliminare un progetto cancella tutta la sua cartella (vedi deleteProject),
-  e con i file in comune eliminare l'originale avrebbe svuotato la copia.
-  Si copiano solo quelli che il progetto usa davvero, con le loro varianti
-  (la metà per lo srcSet, l'anteprima dei video): nella cartella restano anche
-  le immagini sostituite nel tempo, che alla copia non servono.
+  I file non si copiano più (02/12/2026): stanno nella libreria comune e non
+  appartengono a nessun progetto, quindi copia e originale usano gli stessi.
+  Eliminare uno dei due non li tocca (vedi deleteProject). Prima ogni
+  progetto aveva la sua cartella, cancellata con lui, e la copia doveva
+  avere i suoi.
 */
 export async function duplicateProject(_: Esito, formData: FormData): Promise<Esito> {
   if (!(await isSuperAdmin())) return NON_AUTORIZZATO;
@@ -149,12 +123,6 @@ export async function duplicateProject(_: Esito, formData: FormData): Promise<Es
   if (errSezioni) return spiega(errSezioni, "Duplicazione");
 
   const nuovoId = crypto.randomUUID();
-  const da = `progetti/${id}/`;
-  const a = `progetti/${nuovoId}/`;
-  const usati = new Set<string>();
-  const percorso = (p: string | null) =>
-    cambiaCartella(p, da, a, usati) as string | null;
-
   const progetto = {
     id: nuovoId,
     title: `${originale.title} (copia)`,
@@ -165,9 +133,9 @@ export async function duplicateProject(_: Esito, formData: FormData): Promise<Es
     industry: originale.industry,
     services: originale.services,
     summary: originale.summary,
-    cover_path: percorso(originale.cover_path),
-    hero_path: percorso(originale.hero_path),
-    hover_path: percorso(originale.hover_path),
+    cover_path: originale.cover_path,
+    hero_path: originale.hero_path,
+    hover_path: originale.hover_path,
     position: await inFondo(supabase),
   };
   const blocchi = (sezioni ?? []).map((s) => ({
@@ -175,51 +143,11 @@ export async function duplicateProject(_: Esito, formData: FormData): Promise<Es
     kind: s.kind,
     position: s.position,
     visible: s.visible,
-    content: cambiaCartella(s.content, da, a, usati),
+    content: s.content,
   }));
 
-  /*
-    Le varianti hanno lo stesso nome del file fino al primo punto:
-    «123-foto.w2720h1958.webp» e «123-foto.w1360h979.webp», o
-    «123-clip.w1920h1382.mp4» e «123-clip.w1920h1382.poster.webp».
-  */
-  const radice = (nome: string) => nome.split(".")[0];
-  const radiciUsate = new Set([...usati].map(radice));
-  const bucket = supabase.storage.from(BUCKET);
-  const { data: elenco, error: errElenco } = await bucket.list(`progetti/${id}`, {
-    limit: 1000,
-  });
-  if (errElenco) return { errore: `Duplicazione non riuscita: ${errElenco.message}` };
-  const daCopiare = (elenco ?? [])
-    .map((f) => f.name)
-    .filter((n) => radiciUsate.has(radice(n)));
-
-  // Se qualcosa va storto si toglie quello che è già stato copiato.
-  const copiati: string[] = [];
-  const annulla = async () => {
-    if (copiati.length) await bucket.remove(copiati);
-  };
-
-  // A gruppi: uno alla volta un progetto con molte foto richiedeva parecchi
-  // secondi, tutti insieme si rischia il limite di richieste dell'archivio.
-  for (let i = 0; i < daCopiare.length; i += 6) {
-    const gruppo = daCopiare.slice(i, i + 6);
-    const esiti = await Promise.all(gruppo.map((n) => bucket.copy(da + n, a + n)));
-    esiti.forEach((r, j) => {
-      if (!r.error) copiati.push(a + gruppo[j]);
-    });
-    const errore = esiti.find((r) => r.error)?.error;
-    if (errore) {
-      await annulla();
-      return { errore: `Copia dei file non riuscita: ${errore.message}` };
-    }
-  }
-
   const { error: errProgetto } = await supabase.from("projects").insert(progetto);
-  if (errProgetto) {
-    await annulla();
-    return spiega(errProgetto, "Duplicazione");
-  }
+  if (errProgetto) return spiega(errProgetto, "Duplicazione");
 
   if (blocchi.length) {
     const { error: errBlocchi } = await supabase
@@ -227,7 +155,6 @@ export async function duplicateProject(_: Esito, formData: FormData): Promise<Es
       .insert(blocchi);
     if (errBlocchi) {
       await supabase.from("projects").delete().eq("id", nuovoId);
-      await annulla();
       return spiega(errBlocchi, "Duplicazione");
     }
   }
@@ -351,19 +278,11 @@ export async function deleteProject(_: Esito, formData: FormData): Promise<Esito
   if (!data?.length) return nessunaRiga("Eliminazione");
 
   /*
-    I file del progetto stanno tutti sotto progetti/<id>/: senza questo
-    restavano nel bucket per sempre, invisibili e pagati. Se la pulizia non
-    riesce il progetto è comunque eliminato, quindi non la si segnala.
+    I file restano (02/12/2026): stanno nella libreria comune e possono
+    servire ad altri progetti. Prima si cancellava la cartella del progetto
+    con tutto dentro. Quelli che non usa più nessuno si eliminano dalla
+    libreria, che lo permette solo per loro.
   */
-  const cartella = `progetti/${id}`;
-  const { data: file } = await supabase.storage
-    .from("portfolio-media")
-    .list(cartella, { limit: 1000 });
-  if (file?.length) {
-    await supabase.storage
-      .from("portfolio-media")
-      .remove(file.map((f) => `${cartella}/${f.name}`));
-  }
 
   revalidatePath("/admin/progetti");
   revalidatePath("/portfolio");

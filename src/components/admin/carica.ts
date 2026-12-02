@@ -1,6 +1,7 @@
 "use client";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { CARTELLA } from "@/lib/libreria";
 
 /*
   Caricamento di un file nel bucket, dal browser.
@@ -15,6 +16,9 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
   Restano come sono: video, GIF (l'animazione andrebbe persa), SVG, e
   qualunque cosa il browser non sappia aprire.
+
+  Tutto finisce nella cartella comune «libreria/», non più in una per
+  progetto (Veronika, 02/12/2026): vedi lib/libreria.ts.
 */
 const MASSIMA = 2720;
 
@@ -41,10 +45,9 @@ async function codifica(
 
 export async function caricaFile(
   supabase: SupabaseClient,
-  projectId: string,
   file: File,
 ): Promise<string | null> {
-  const base = `progetti/${projectId}/${Date.now()}-${file.name
+  const base = `${CARTELLA}/${Date.now()}-${file.name
     .toLowerCase()
     .replace(/\.[a-z0-9]+$/, "")
     .replace(/[^a-z0-9]+/g, "-")
