@@ -65,6 +65,8 @@ export default async function PortfolioPage({
     ...p,
     cover: covers[i]?.src ?? null,
     coverSet: covers[i]?.srcSet ?? null,
+    coverVideo: covers[i]?.video ?? false,
+    coverPoster: covers[i]?.poster ?? null,
     hover: hovers[i]?.src ?? null,
     hoverSet: hovers[i]?.srcSet ?? null,
   }));

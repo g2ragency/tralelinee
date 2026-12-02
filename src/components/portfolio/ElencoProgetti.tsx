@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import Link from "next/link";
+import { VideoInVista } from "@/components/sections/VideoInVista";
 
 export type Scheda = {
   id: string;
@@ -17,6 +18,10 @@ export type Scheda = {
   category: string | null;
   cover: string | null;
   coverSet?: string | null;
+  /* Copertina video (Veronika, 02/12/2026): gira in loop, muta, e si
+     scarica solo dopo il resto della pagina. Prima si vede l'anteprima. */
+  coverVideo?: boolean;
+  coverPoster?: string | null;
   /* Immagine al passaggio del mouse (Fabio, 25/11/2026). Facoltativa. */
   hover?: string | null;
   hoverSet?: string | null;
@@ -33,6 +38,10 @@ const ETICHETTE: Record<string, string> = {
 };
 
 const MISURA_SCHEDA = "(min-width: 1280px) calc(50vw - 50px), calc(100vw - 20px)";
+
+/* La copertina che si dissolve al passaggio del mouse (vedi la scheda). */
+const DISSOLVENZA =
+  "transition-opacity duration-500 ease-in-out group-hover:opacity-0 group-focus-visible:opacity-0 motion-reduce:transition-none [@media(hover:hover)]:will-change-[opacity]";
 
 const indirizzo = (chiave: string) =>
   chiave ? `/portfolio?categoria=${chiave}` : "/portfolio";
@@ -206,20 +215,30 @@ export function ElencoProgetti({
                         className="absolute inset-0 h-full w-full object-cover [@supports(font:-apple-system-body)]:[image-rendering:optimizeQuality]"
                       />
                     )}
-                    {p.cover && (
-                      /* eslint-disable-next-line @next/next/no-img-element --
-                         come sopra */
-                      <img
+                    {p.cover && p.coverVideo ? (
+                      /* Copertina video: stessa dissolvenza al passaggio del
+                         mouse, con la seconda immagine sotto. */
+                      <VideoInVista
                         src={p.cover}
-                        srcSet={p.coverSet ?? undefined}
-                        sizes={MISURA_SCHEDA}
-                        alt=""
-                        className={`relative h-full w-full object-cover [@supports(font:-apple-system-body)]:[image-rendering:optimizeQuality]${
-                          p.hover
-                            ? " transition-opacity duration-500 ease-in-out group-hover:opacity-0 group-focus-visible:opacity-0 motion-reduce:transition-none [@media(hover:hover)]:will-change-[opacity]"
-                            : ""
+                        poster={p.coverPoster ?? undefined}
+                        className={`relative h-full w-full object-cover${
+                          p.hover ? ` ${DISSOLVENZA}` : ""
                         }`}
                       />
+                    ) : (
+                      p.cover && (
+                        /* eslint-disable-next-line @next/next/no-img-element --
+                           come sopra */
+                        <img
+                          src={p.cover}
+                          srcSet={p.coverSet ?? undefined}
+                          sizes={MISURA_SCHEDA}
+                          alt=""
+                          className={`relative h-full w-full object-cover [@supports(font:-apple-system-body)]:[image-rendering:optimizeQuality]${
+                            p.hover ? ` ${DISSOLVENZA}` : ""
+                          }`}
+                        />
+                      )
                     )}
                   </div>
                   {/* 8px fra copertina ed etichetta grigia, poi il titolo

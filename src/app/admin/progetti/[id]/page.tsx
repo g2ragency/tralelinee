@@ -211,8 +211,9 @@ export default async function BuilderPage({
                 name="cover_path"
                 projectId={progetto.id}
                 defaultPath={progetto.cover_path ?? ""}
+                accept="image/*,video/mp4,video/webm"
                 label="Copertina"
-                hint="L'immagine della scheda nell'elenco del portfolio. Formato 4:3, almeno 1340×1005."
+                hint="Immagine o video della scheda nell'elenco del portfolio. Formato 4:3, almeno 1340×1005. I video girano da soli, in loop e senza audio, e si scaricano dopo il resto della pagina: prima si vede il primo fotogramma. Meglio sotto i 10 MB."
               />
               <FileUpload
                 name="hover_path"
