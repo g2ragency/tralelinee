@@ -201,7 +201,7 @@ export default async function CaseStudyPage({
       {apertura && (
         <figure className="mt-[46px] aspect-video w-full overflow-hidden rounded-[15px] bg-box xl:mt-[60px] xl:aspect-[21/9] xl:rounded-[30px]">
           {apertura.video ? (
-            /* Col bottone play: parte al clic, con l'audio (01/12/2026), e
+            /* Col bottone play: parte al clic (01/12/2026), senza audio, e
                solo allora si scarica (02/12/2026). */
             <VideoConPlay
               src={apertura.src}

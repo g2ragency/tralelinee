@@ -7,15 +7,17 @@ import { dopoIlCaricamento } from "./dopoIlCaricamento";
   Video con il bottone play al centro, per la hero dei progetti (icona di
   Veronika, 01/12/2026).
 
-  A differenza di VideoInVista non parte da solo: lo avvia chi guarda, e
-  proprio perché c'è un clic può avere l'audio (i browser avviano da soli
-  solo i video muti). Un clic sul video lo mette in pausa e il bottone
-  torna; torna anche a video finito, e il clic successivo riparte da capo.
+  A differenza di VideoInVista non parte da solo: lo avvia chi guarda. Un
+  clic sul video lo mette in pausa e il bottone torna; torna anche a video
+  finito, e il clic successivo riparte da capo.
+
+  Senza audio (Veronika, 02/12/2026): all'inizio partiva col volume, ora
+  resta muto anche dopo il clic, come i video in loop più sotto.
 
   Si scarica solo al clic (Veronika, 02/12/2026): fino ad allora il video
   non ha nemmeno l'indirizzo e si vede l'anteprima, che è una foto leggera.
-  L'indirizzo si assegna dentro il clic e non con uno stato di React: Safari
-  su iPhone fa partire l'audio solo se `play()` arriva dal gesto stesso.
+  L'indirizzo si assegna dentro il clic e non con uno stato di React, così
+  `play()` arriva dal gesto stesso e nessun browser lo blocca.
 
   Senza anteprima (i video caricati prima che l'admin la creasse da solo) il
   riquadro resterebbe vuoto: lì, a pagina caricata, si scarica solo quanto
@@ -62,11 +64,8 @@ export function VideoConPlay({
       v.src = src;
     }
     v.preload = "auto";
-    // Se il browser rifiuta l'audio, meglio partire muti che non partire.
-    v.play().catch(() => {
-      v.muted = true;
-      v.play().catch(() => {});
-    });
+    v.muted = true;
+    v.play().catch(() => {});
   };
 
   return (
@@ -74,6 +73,7 @@ export function VideoConPlay({
       <video
         ref={ref}
         poster={poster}
+        muted
         playsInline
         preload="none"
         onPlay={() => setInCorso(true)}
