@@ -99,8 +99,8 @@ export function VideoConPlay({
   );
 }
 
-/* L'SVG fornito, così com'è (versione corretta del 02/12/2026): cerchio
-   chiaro al 51% e freccia nera. */
+/* L'SVG fornito, così com'è (ultima versione del 02/12/2026): cerchio
+   chiaro al 75% e freccia nera. */
 function IconaPlay({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 161.78 161.78" aria-hidden className={className}>
@@ -109,23 +109,23 @@ function IconaPlay({ className }: { className?: string }) {
         cy="80.89"
         r="80.89"
         fill="#e8e8e8"
-        opacity=".51"
+        opacity=".75"
         style={{ isolation: "isolate" }}
       />
       <rect
         x="100.24"
-        y="41.29"
+        y="41.3"
         width="8.26"
         height="40.16"
-        transform="translate(-12.84 91.74) rotate(-44.98)"
+        transform="translate(-12.84 91.73) rotate(-44.98)"
       />
       <rect x="40.3" y="76.78" width="68.68" height="8.26" />
       <rect
         x="84.29"
-        y="96.4"
+        y="96.41"
         width="40.16"
         height="8.26"
-        transform="translate(-40.52 103.2) rotate(-44.98)"
+        transform="translate(-40.52 103.19) rotate(-44.98)"
       />
     </svg>
   );
