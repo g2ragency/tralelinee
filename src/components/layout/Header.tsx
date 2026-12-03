@@ -31,8 +31,10 @@ const NAV_ITEMS = [
   Il margine negativo al 50% riduce l'area osservata a una riga sottile a
   metà finestra: una sezione «interseca» solo mentre la taglia.
   Non si azzera quando nessuna la taglia — fra una sezione e l'altra (per
-  esempio le voci del Metodo, che non hanno una voce di menu) resta accesa
-  l'ultima, invece di lampeggiare.
+  esempio i Clienti, che non hanno una voce di menu) resta accesa l'ultima,
+  invece di lampeggiare.
+  Tranne sopra la prima: tornando su fino alla hero non si accende niente
+  (Veronika, 03/12/2026: restava sottolineato «Chi siamo»).
 */
 function useSezioneAttiva(attivo: boolean) {
   const [sezione, setSezione] = useState<string | null>(null);
@@ -47,15 +49,24 @@ function useSezioneAttiva(attivo: boolean) {
       "#portfolio",
     ]
       .map((href) => document.querySelector(href))
-      .filter(
-      (el): el is Element => !!el,
-    );
+      .filter((el): el is Element => !!el);
     if (sezioni.length === 0) return;
+    // La più in alto nella pagina: l'ordine del menu non è quello delle
+    // sezioni (Portfolio è in fondo alla lista ma viene seconda).
+    const prima = sezioni.reduce((a, b) =>
+      a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_PRECEDING ? b : a,
+    );
 
     const io = new IntersectionObserver(
       (voci) => {
         for (const v of voci) {
           if (v.isIntersecting) setSezione(`#${v.target.id}`);
+          // La prima esce verso il basso: si è tornati sopra, nella hero.
+          else if (
+            v.target === prima &&
+            v.boundingClientRect.top > window.innerHeight / 2
+          )
+            setSezione(null);
         }
       },
       { rootMargin: "-50% 0px -50% 0px" },
