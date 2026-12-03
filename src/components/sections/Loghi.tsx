@@ -16,7 +16,35 @@ const VELOCITA = 40;
   La durata si calcola dalla larghezza misurata invece di essere fissa: con
   una durata fissa, più loghi significherebbe scorrimento più veloce.
 */
-function Riga({ urls, verso }: { urls: string[]; verso: "sinistra" | "destra" }) {
+/*
+  Misure dei loghi. Quelle di partenza valgono per i loghi caricati nei
+  blocchi dei progetti: tetto in altezza su immagini ritagliate (vedi sotto).
+  I clienti della home ne hanno di proprie (Clienti.tsx).
+*/
+export type MisureLoghi = { img: string; gap: string };
+const MISURE_BLOCCO: MisureLoghi = {
+  /*
+    Tetto in altezza, non misura fissa: i marchi hanno proporzioni diverse e
+    uno stesso tetto li tiene in riga.
+
+    Perche' il tetto funzioni le immagini vanno RITAGLIATE sul proprio
+    inchiostro: con un margine trasparente attorno, il tetto lo si spende per
+    il vuoto, e a parita' di tetto un marchio si vedrebbe tre volte piu'
+    piccolo di un altro.
+  */
+  img: "max-h-[38px] w-auto shrink-0 object-contain xl:max-h-[56px]",
+  gap: "gap-10 xl:gap-[60px]",
+};
+
+function Riga({
+  urls,
+  verso,
+  misure,
+}: {
+  urls: string[];
+  verso: "sinistra" | "destra";
+  misure: MisureLoghi;
+}) {
   const pista = useRef<HTMLDivElement>(null);
   const [durata, setDurata] = useState(0);
   /*
@@ -57,7 +85,7 @@ function Riga({ urls, verso }: { urls: string[]; verso: "sinistra" | "destra" })
       <div
         ref={pista}
         style={durata ? { animationDuration: `${durata}s` } : undefined}
-        className={`flex w-max items-center gap-10 xl:gap-[60px] ${
+        className={`flex w-max items-center ${misure.gap} ${
           verso === "sinistra" ? "animate-scorri-sx" : "animate-scorri-dx"
         }`}
       >
@@ -66,7 +94,7 @@ function Riga({ urls, verso }: { urls: string[]; verso: "sinistra" | "destra" })
           <div
             key={copia}
             aria-hidden={copia === 1}
-            className="flex shrink-0 items-center gap-10 xl:gap-[60px]"
+            className={`flex shrink-0 items-center ${misure.gap}`}
           >
             {gruppo.map((url, i) => (
               /* eslint-disable-next-line @next/next/no-img-element --
@@ -76,18 +104,7 @@ function Riga({ urls, verso }: { urls: string[]; verso: "sinistra" | "destra" })
                 key={i}
                 src={url}
                 alt=""
-                /*
-                  Tetto in altezza, non misura fissa: i marchi hanno proporzioni
-                  diverse e uno stesso tetto li tiene in riga.
-
-                  Perche' il tetto funzioni le immagini vanno RITAGLIATE sul
-                  proprio inchiostro: con un margine trasparente attorno, il
-                  tetto lo si spende per il vuoto — misurato, fra i loghi dei
-                  clienti si andava dal 36% al 97% di inchiostro, cioe' a
-                  parita' di tetto un marchio si vedeva tre volte piu' piccolo
-                  di un altro.
-                */
-                className="max-h-[38px] w-auto shrink-0 object-contain xl:max-h-[56px]"
+                className={misure.img}
               />
             ))}
           </div>
@@ -97,7 +114,15 @@ function Riga({ urls, verso }: { urls: string[]; verso: "sinistra" | "destra" })
   );
 }
 
-export function Loghi({ titolo, righe }: { titolo: string; righe: string[][] }) {
+export function Loghi({
+  titolo,
+  righe,
+  misure = MISURE_BLOCCO,
+}: {
+  titolo: string;
+  righe: string[][];
+  misure?: MisureLoghi;
+}) {
   const piene = righe.filter((r) => r.length > 0);
   if (piene.length === 0) return null;
 
@@ -117,6 +142,7 @@ export function Loghi({ titolo, righe }: { titolo: string; righe: string[][] }) 
             key={i}
             urls={urls}
             verso={i % 2 === 0 ? "sinistra" : "destra"}
+            misure={misure}
           />
         ))}
       </div>

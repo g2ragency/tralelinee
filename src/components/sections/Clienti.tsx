@@ -1,4 +1,4 @@
-import { Loghi } from "./Loghi";
+import { Loghi, type MisureLoghi } from "./Loghi";
 
 /*
   Clienti — la fila di loghi che scorre, come nel sito precedente.
@@ -11,7 +11,17 @@ import { Loghi } from "./Loghi";
   I file stanno in `public` e non nel bucket: sono i loghi dell'agenzia, non
   contenuto che si compila dall'area riservata, quindi non hanno bisogno né di
   un caricamento né di un indirizzo firmato.
+
+  Come su tralelinee.com (Veronika, 03/12/2026): i PNG originali, ognuno con
+  i suoi spazi trasparenti ai lati già calibrati da chi li ha disegnati, tutti
+  alti 100px e a 60px l'uno dall'altro, da desktop e da telefono. Prima erano
+  ritagliati sull'inchiostro, e senza quegli spazi la fila risultava fitta e
+  sproporzionata rispetto al sito originale.
 */
+const MISURE: MisureLoghi = {
+  img: "h-[100px] w-auto max-w-none shrink-0",
+  gap: "gap-[60px]",
+};
 const LOGHI = [
   "/clienti/logo-1.png",
   "/clienti/logo-2.png",
@@ -34,7 +44,7 @@ export function Clienti() {
         Clienti
       </p>
       <div className="mt-10 xl:mt-16">
-        <Loghi titolo="" righe={[LOGHI]} />
+        <Loghi titolo="" righe={[LOGHI]} misure={MISURE} />
       </div>
     </section>
   );
