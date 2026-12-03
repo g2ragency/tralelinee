@@ -114,17 +114,25 @@ export function ChiSiamo() {
           </div>
         ))}
       </div>
+      {/*
+        Paginazione: righe verticali, non più pallini (Veronika,
+        03/12/2026). 2px per 20, e quella della schermata in corso il doppio,
+        40. Allineate in cima, così si allungano verso il basso, lontano dal
+        testo; e più in basso di prima (210px sotto il centro, 150 da
+        telefono): il testo più lungo arriva a 104px sotto il centro da
+        desktop e a 78 da telefono.
+        Attiva #DFDFDF e spente #696969 via token, così sul tema chiaro
+        restano visibili.
+      */}
       <div
         aria-hidden
-        className={`absolute left-1/2 top-[calc(50%+120px)] -translate-x-1/2 transition-opacity duration-300 xl:top-[calc(50%+170px)] ${pinned ? "opacity-100" : "opacity-0"}`}
+        className={`absolute left-1/2 top-[calc(50%+150px)] -translate-x-1/2 transition-opacity duration-300 xl:top-[calc(50%+210px)] ${pinned ? "opacity-100" : "opacity-0"}`}
       >
-        {/* Pallini di paginazione, 10px con gap 5. Attivo #DFDFDF e spenti
-            #696969 via token, così sul tema chiaro restano visibili. */}
-        <div className="flex gap-[5px]">
+        <div className="flex items-start gap-[6px]">
           {SLIDES.map((_, i) => (
             <span
               key={i}
-              className={`h-[10px] w-[10px] rounded-full transition-colors duration-300 ${i + 1 === active ? "bg-foreground" : "bg-grey"}`}
+              className={`w-[2px] transition-[height,background-color] duration-300 ${i + 1 === active ? "h-[40px] bg-foreground" : "h-[20px] bg-grey"}`}
             />
           ))}
         </div>

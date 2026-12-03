@@ -173,18 +173,21 @@ export function PortfolioHome({ progetti }: { progetti: ProgettoHome[] }) {
         Portfolio
       </h2>
 
-      {/* Pallini come quelli di «Chi siamo», in colonna: lo scorrimento qui
-          è verticale. Loro restano in «difference»: stanno a metà altezza,
-          fuori dalla sfumatura, e bianchi sparivano sulle foto chiare. */}
+      {/* Paginazione in colonna, lo scorrimento qui è verticale: righe
+          orizzontali, non più pallini (Veronika, 03/12/2026). 20px per 2, e
+          quella del progetto in corso il doppio, 40; allineate a destra,
+          così si allungano verso il centro. Restano in «difference»: stanno
+          a metà altezza, fuori dalla sfumatura, e bianche sparivano sulle
+          foto chiare. */}
       {n > 1 && (
         <div
           aria-hidden
-          className="absolute right-[10px] top-1/2 flex -translate-y-1/2 flex-col gap-[5px] mix-blend-difference xl:right-10"
+          className="absolute right-[10px] top-1/2 flex -translate-y-1/2 flex-col items-end gap-[6px] mix-blend-difference xl:right-10"
         >
           {progetti.map((p, i) => (
             <span
               key={p.id}
-              className={`h-[10px] w-[10px] rounded-full transition-colors duration-300 ${i === attiva ? "bg-[#DFDFDF]" : "bg-[#696969]"}`}
+              className={`h-[2px] transition-[width,background-color] duration-300 ${i === attiva ? "w-[40px] bg-[#DFDFDF]" : "w-[20px] bg-[#696969]"}`}
             />
           ))}
         </div>
