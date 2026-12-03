@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { sectionOptions, getSchema } from "@/lib/sections/schema";
 import { SectionForm } from "@/components/admin/SectionForm";
 import { FileUpload } from "@/components/admin/FileUpload";
+import { CampoApertura } from "@/components/admin/CampoApertura";
 import { Ripiegabile } from "@/components/admin/Ripiegabile";
 import { MappaPagina } from "@/components/admin/MappaPagina";
 import {
@@ -229,13 +230,11 @@ export default async function BuilderPage({
                 label="Copertina al passaggio del mouse (facoltativa)"
                 hint="Prende il posto della copertina quando ci si passa sopra col mouse, nell'elenco del portfolio. Stesso formato della copertina. Dal telefono non si vede: lì il mouse non c'è."
               />
-              <FileUpload
-                name="hero_path"
+              <CampoApertura
                 projectId={progetto.id}
-                defaultPath={progetto.hero_path ?? ""}
-                accept="image/*,video/mp4,video/webm"
-                label="Apertura della pagina (facoltativa)"
-                hint="Immagine o video in cima alla pagina del progetto, sotto il titolo. Diversa dalla copertina. Formato 16:9, almeno 2720×1530: da desktop il riquadro è più basso (21:9) e si taglia un po' in alto e in basso, quindi niente testi o dettagli importanti vicino ai bordi. I video partono al clic sul bottone play, senza audio, e solo allora si scaricano: prima si vede il primo fotogramma. Vuota, la pagina parte dal titolo e poi dai blocchi."
+                apertura={progetto.hero_path ?? ""}
+                anteprima={progetto.hero_poster_path ?? ""}
+                conAnteprima={"hero_poster_path" in progetto}
               />
               <label className="flex flex-col gap-2">
                 <span className="text-[16px] text-grey">Cliente</span>

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { LineaHover } from "@/components/LineaHover";
 import { VideoConPlay } from "@/components/sections/VideoConPlay";
 import { createClient } from "@/lib/supabase/server";
-import { immaginiFirmate, MISURE } from "@/lib/media";
+import { immaginiFirmate, MISURE, signedUrl } from "@/lib/media";
 import { SchedaDati, getRenderer } from "@/lib/sections/render";
 import type { SectionContent } from "@/lib/sections/schema";
 
@@ -51,9 +51,10 @@ export default async function CaseStudyPage({
   // qui basta il notFound() quando la query non restituisce nulla.
   const { data: progetto } = await supabase
     .from("projects")
-    .select(
-      "id, slug, title, client, year, industry, services, summary, category, hero_path",
-    )
+    /* Riga intera: con l'elenco esplicito una colonna non ancora creata
+       (hero_poster_path, migrazione 0008) farebbe fallire la query, cioè un
+       404 su tutti i progetti. */
+    .select("*")
     .eq("slug", slug)
     .maybeSingle();
   if (!progetto) notFound();
@@ -74,7 +75,12 @@ export default async function CaseStudyPage({
     getRenderer(s.kind),
   );
 
-  const [apertura] = await immaginiFirmate([progetto.hero_path]);
+  /* L'anteprima scelta per il video di apertura (03/12/2026); se manca,
+     quella che l'admin crea da solo caricando il video. */
+  const [[apertura], anteprima] = await Promise.all([
+    immaginiFirmate([progetto.hero_path]),
+    signedUrl(progetto.hero_poster_path ?? null),
+  ]);
 
   /*
     Da mobile la scheda dati sale sotto il titolo, sopra la prima immagine: il
@@ -205,7 +211,7 @@ export default async function CaseStudyPage({
                solo allora si scarica (02/12/2026). */
             <VideoConPlay
               src={apertura.src}
-              poster={apertura.poster}
+              poster={anteprima ?? apertura.poster}
               className="h-full w-full object-cover"
             />
           ) : (

@@ -108,9 +108,9 @@ export async function duplicateProject(_: Esito, formData: FormData): Promise<Es
   const supabase = await createClient();
   const { data: originale } = await supabase
     .from("projects")
-    .select(
-      "title, slug, category, client, year, industry, services, summary, cover_path, hero_path, hover_path",
-    )
+    /* Riga intera: con l'elenco esplicito una colonna non ancora creata
+       (migrazione da eseguire) farebbe fallire la duplicazione. */
+    .select("*")
     .eq("id", id)
     .maybeSingle();
   if (!originale) return nessunaRiga("Duplicazione");
@@ -136,6 +136,9 @@ export async function duplicateProject(_: Esito, formData: FormData): Promise<Es
     cover_path: originale.cover_path,
     hero_path: originale.hero_path,
     hover_path: originale.hover_path,
+    ...("hero_poster_path" in originale
+      ? { hero_poster_path: originale.hero_poster_path }
+      : {}),
     position: await inFondo(supabase),
   };
   const blocchi = (sezioni ?? []).map((s) => ({
@@ -187,6 +190,11 @@ export async function updateProject(_: Esito, formData: FormData): Promise<Esito
       cover_path: testo(formData, "cover_path") || null,
       hero_path: testo(formData, "hero_path") || null,
       hover_path: testo(formData, "hover_path") || null,
+      /* Solo se il form la manda: senza la migrazione 0008 la colonna non
+         c'è, il campo non compare e l'aggiornamento non deve citarla. */
+      ...(formData.has("hero_poster_path")
+        ? { hero_poster_path: testo(formData, "hero_poster_path") || null }
+        : {}),
       client: testo(formData, "client") || null,
       year: testo(formData, "year") || null,
       industry: testo(formData, "industry") || null,

@@ -93,13 +93,16 @@ function Foto({
   url,
   aspetto,
   className = "",
+  anteprima,
 }: {
   path?: string;
   url: Url;
   aspetto: number;
   className?: string;
+  /* L'immagine scelta per un video, al posto del primo fotogramma. */
+  anteprima?: string | null;
 }) {
-  const src = path ? url(miniatura(path)) : null;
+  const src = path ? url(miniatura(anteprima || path)) : null;
   const video = !!path && eVideo(path);
   return (
     <span
@@ -466,12 +469,18 @@ export async function MappaPagina({
   progetto,
   sezioni,
 }: {
-  progetto: { title: string; year: string | null; hero_path: string | null };
+  progetto: {
+    title: string;
+    year: string | null;
+    hero_path: string | null;
+    hero_poster_path?: string | null;
+  };
   sezioni: Sezione[];
 }) {
   // Una sola richiesta per tutte le miniature della pagina.
   const tutti = [
     ...(progetto.hero_path ? [progetto.hero_path] : []),
+    ...(progetto.hero_poster_path ? [progetto.hero_poster_path] : []),
     ...sezioni.flatMap((x) => percorsi(x.content)),
   ].map(miniatura);
   const firme = await signedUrls(tutti);
@@ -497,6 +506,7 @@ export async function MappaPagina({
           {progetto.hero_path && (
             <Foto
               path={progetto.hero_path}
+              anteprima={progetto.hero_poster_path}
               url={url}
               aspetto={RIQUADRO}
               className="mt-[6px]"

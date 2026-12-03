@@ -39,9 +39,9 @@ let ultima: Dati | null = null;
 async function leggiUsi() {
   const supabase = createClient();
   if (!supabase) return null;
-  const { data: progetti, error } = await supabase
-    .from("projects")
-    .select("id, title, cover_path, hover_path, hero_path");
+  /* Riga intera: ogni colonna con un file conta (copertine, apertura e la
+     sua anteprima), comprese quelle aggiunte in futuro. */
+  const { data: progetti, error } = await supabase.from("projects").select("*");
   if (error || !progetti) return null;
 
   // A pagine: il database non restituisce più di mille righe per volta.
