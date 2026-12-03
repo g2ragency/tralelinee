@@ -50,8 +50,15 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     non è abbastanza lunga per arrivarci: le immagini si caricano mentre si
     scende e una pagina lunga, appena riaperta, è più corta di com'era.
     Si abbandona se chi legge scorre, o dopo qualche secondo.
+
+    Con `ancora` il punto non è un numero ma la cima di una sezione, e si
+    rilegge a ogni fotogramma: vedi sotto, al cambio pagina.
   */
-  const obiettivo = useRef<{ y: number; fino: number } | null>(null);
+  const obiettivo = useRef<{
+    y: number;
+    ancora?: string;
+    fino: number;
+  } | null>(null);
 
   useEffect(() => {
     const segna = () => {
@@ -117,8 +124,22 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     primoGiro.current = false;
     pagina.current = pathname;
 
+    /*
+      Con un'ancora («/#metodo» dal menu di un'altra pagina) si scende alla
+      sezione. Lasciato al browser non bastava (Veronika, 03/12/2026: «torna
+      solo in homepage»): il browser calcola il punto appena la home c'è, ma
+      subito dopo «Chi siamo» si blocca e scorre in orizzontale, e il suo
+      blocco allunga la pagina di 4000px e passa. Metodo, Capabilities e
+      Contatti scendono, il punto calcolato no: si restava a metà di Chi
+      siamo. Quindi la cima della sezione si rilegge a ogni fotogramma
+      finché la pagina non si assesta.
+    */
     if (!ripristina && window.location.hash) {
-      obiettivo.current = null;
+      obiettivo.current = {
+        y: 0,
+        ancora: decodeURIComponent(window.location.hash.slice(1)),
+        fino: performance.now() + 5000,
+      };
       return;
     }
     const y = ripristina ? (posizioni.current[pathname] ?? 0) : 0;
@@ -159,7 +180,39 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
         };
       }
       const o = obiettivo.current;
-      if (o) {
+      const sezione = o?.ancora ? document.getElementById(o.ancora) : null;
+      if (o && sezione) {
+        /*
+          Cima della sezione nel documento, letta ora: può essere scesa
+          dall'ultimo fotogramma. Si segue fino alla scadenza, non al primo
+          arrivo: i blocchi delle sezioni sopra si montano a scaglioni.
+          Di una sezione bloccata (Chi siamo) si misura l'involucro che
+          ScrollTrigger le mette intorno: lei, mentre è bloccata, sta sempre
+          a 0 dalla cima della finestra, ovunque si sia.
+        */
+        const involucro = sezione.parentElement?.classList.contains(
+          "pin-spacer",
+        )
+          ? sezione.parentElement
+          : sezione;
+        const limite =
+          document.documentElement.scrollHeight - window.innerHeight;
+        const meta = Math.max(
+          0,
+          Math.min(
+            Math.round(involucro.getBoundingClientRect().top + window.scrollY),
+            limite,
+          ),
+        );
+        if (Math.abs(window.scrollY - meta) > 1) {
+          lenis.resize();
+          lenis.scrollTo(meta, { immediate: true, force: true });
+        }
+        if (performance.now() > o.fino) obiettivo.current = null;
+      } else if (o?.ancora) {
+        // La sezione non c'è (ancora): si aspetta, ma non oltre la scadenza.
+        if (performance.now() > o.fino) obiettivo.current = null;
+      } else if (o) {
         /*
           Si arriva al punto chiesto, o al più lontano possibile per ora.
           Altezza e posizione si leggono dal documento, non da Lenis: appena

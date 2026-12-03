@@ -1,8 +1,8 @@
 /*
-  Contatti — testo invito + CTA "Vedi il portfolio" (Figma 1230:2281/2286)
-  e blocco indirizzo allineato a destra (1230:2283).
-  ponytail: la CTA è un placeholder — il flusso account/portfolio arriva
-  nella fase 5 (Auth + Portfolio).
+  Contatti — testo invito (Figma 1230:2281) e blocco indirizzo allineato a
+  destra (1230:2283). Il bottone «Vedi il portfolio» sotto il testo è stato
+  tolto (Veronika, 03/12/2026): il portfolio sta nel menu, accanto a «Chi
+  siamo».
 */
 import { EvidenziaScroll } from "@/components/EvidenziaScroll";
 
@@ -27,15 +27,6 @@ export function Contatti() {
         classeP="text-left text-[18px] font-light leading-[1.1] tracking-[-0.04em] xl:text-[52px] xl:font-normal xl:leading-[1.02]"
         rivela
       />
-      <a
-        href="/portfolio"
-        /* self-start: nella sezione ora flex, senza si stirerebbe a tutta larghezza */
-        className="mt-10 inline-flex items-center justify-center self-start rounded-[10px] border border-foreground px-5 py-3 text-[18px] font-light leading-[1.1] tracking-[-0.04em] xl:mt-16 xl:py-3.5 xl:text-[24px] xl:font-normal xl:leading-[0.933]"
-      >
-        {/* Era «Richiedi portfolio» e portava alla registrazione: dal 25/11/2026
-            il portfolio è aperto a tutti, quindi ci porta direttamente. */}
-        Vedi il portfolio
-      </a>
       {/* Light 18px lh 100% ls -4% su mobile, 24px da desktop */}
       <address className="mt-20 flex text-[18px] font-light not-italic leading-none tracking-[-0.04em] xl:mt-[319px] xl:justify-end xl:text-right xl:text-[24px] xl:font-normal">
         <div>

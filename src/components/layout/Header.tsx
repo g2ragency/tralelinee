@@ -13,14 +13,15 @@ import { ThemeSwitch } from "@/components/ThemeToggle";
 */
 const NAV_ITEMS = [
   { label: "Chi siamo", mobileLabel: "Chi siamo", href: "#chi-siamo" },
-  { label: "Metodo", mobileLabel: "Metodo", href: "#metodo" },
-  { label: "Capabilities", mobileLabel: "Servizi", href: "#capabilities" },
-  { label: "Contatti", mobileLabel: "Contatti", href: "#contatti" },
   /* L'unica voce che porta a una PAGINA e non a una sezione della home:
      da qui in giu' va trattata diversamente in tre punti — non si
      prefissa con la home, non si cerca come ancora nel documento, e la
-     sua evidenziazione guarda l'indirizzo invece dello scorrimento. */
+     sua evidenziazione guarda l'indirizzo invece dello scorrimento.
+     Subito dopo «Chi siamo», non più in fondo (Veronika, 03/12/2026). */
   { label: "Portfolio", mobileLabel: "Portfolio", href: "/portfolio" },
+  { label: "Metodo", mobileLabel: "Metodo", href: "#metodo" },
+  { label: "Capabilities", mobileLabel: "Servizi", href: "#capabilities" },
+  { label: "Contatti", mobileLabel: "Contatti", href: "#contatti" },
 ];
 
 /*
