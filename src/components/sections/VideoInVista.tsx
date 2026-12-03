@@ -25,6 +25,7 @@ export function VideoInVista({
   sorgenti,
   poster,
   preload = "none",
+  fermo = false,
   className,
 }: {
   src?: string;
@@ -34,11 +35,16 @@ export function VideoInVista({
   poster?: string;
   /* "auto" quando il video è la prima cosa della pagina (la hero). */
   preload?: "none" | "metadata" | "auto";
+  /* Fermo anche se è nello schermo: per esempio coperto da un'altra
+     schermata (il portfolio della home), dove per il browser «si vede». */
+  fermo?: boolean;
   className?: string;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const subito = preload === "auto";
   const [pronta, setPronta] = useState(subito);
+  const inVista = useRef(false);
+  const fermoRef = useRef(fermo);
 
   useEffect(() => {
     if (subito) return;
@@ -58,7 +64,8 @@ export function VideoInVista({
     v.muted = true;
     const osserva = new IntersectionObserver(
       ([e]) => {
-        if (e.isIntersecting) v.play().catch(() => {});
+        inVista.current = e.isIntersecting;
+        if (e.isIntersecting && !fermoRef.current) v.play().catch(() => {});
         else v.pause();
       },
       /* Parte mezza schermata prima di entrare: il tempo di scaricare
@@ -68,6 +75,18 @@ export function VideoInVista({
     osserva.observe(v);
     return () => osserva.disconnect();
   }, [pronta]);
+
+  useEffect(() => {
+    fermoRef.current = fermo;
+    const v = ref.current;
+    if (!v || !pronta) return;
+    if (fermo) v.pause();
+    else if (
+      inVista.current &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      v.play().catch(() => {});
+  }, [fermo, pronta]);
 
   return (
     <video

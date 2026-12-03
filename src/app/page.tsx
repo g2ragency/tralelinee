@@ -13,6 +13,58 @@ import { Contatti } from "@/components/sections/Contatti";
 import { RivelaRighe } from "@/components/RivelaRighe";
 import { VideoInVista } from "@/components/sections/VideoInVista";
 import { METODO_VISIBILE } from "@/lib/home";
+import { createClient } from "@/lib/supabase/server";
+import { immaginiFirmate } from "@/lib/media";
+import {
+  PortfolioHome,
+  type ProgettoHome,
+} from "@/components/sections/PortfolioHome";
+
+/*
+  I primi quattro progetti del portfolio, nello stesso ordine della pagina
+  /portfolio e con la stessa regola (solo i pubblicati). La copertina è
+  l'anteprima del progetto; senza, si prende la foto o il video d'apertura.
+
+  Per questo la home non è più statica: le immagini stanno in un archivio
+  privato e i loro indirizzi firmati scadono, quindi vanno fatti a ogni
+  apertura come nelle pagine del portfolio. Se l'archivio non risponde la
+  sezione non c'è, e il resto della home si apre lo stesso.
+*/
+async function ProgettiInHome() {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("projects")
+    .select("id, slug, title, year, cover_path, hero_path")
+    .eq("published", true)
+    .order("position")
+    .limit(4);
+  const righe =
+    (data as
+      | {
+          id: string;
+          slug: string;
+          title: string;
+          year: string | null;
+          cover_path: string | null;
+          hero_path: string | null;
+        }[]
+      | null) ?? [];
+  if (!righe.length) return null;
+  const media = await immaginiFirmate(
+    righe.map((p) => p.cover_path ?? p.hero_path),
+  );
+  const progetti: ProgettoHome[] = righe.map((p, i) => ({
+    id: p.id,
+    slug: p.slug,
+    title: p.title,
+    year: p.year,
+    src: media[i]?.src ?? null,
+    srcSet: media[i]?.srcSet ?? null,
+    video: media[i]?.video ?? false,
+    poster: media[i]?.poster ?? null,
+  }));
+  return <PortfolioHome progetti={progetti} />;
+}
 
 export default function Home() {
   return (
@@ -66,6 +118,10 @@ export default function Home() {
 
       {/* Chi Siamo — scroll orizzontale pinnato (A3) */}
       <ChiSiamo />
+
+      {/* Portfolio — i primi quattro progetti, sezione bloccata che scorre
+          in verticale (Veronika, 03/12/2026) */}
+      <ProgettiInHome />
 
       {/* Metodo — intro e le quattro voci (A6). Nascosta per il momento:
           vedi lib/home.ts. */}

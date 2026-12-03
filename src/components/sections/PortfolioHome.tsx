@@ -1,0 +1,183 @@
+"use client";
+
+import { useLayoutEffect, useRef, useState } from "react";
+import Link from "next/link";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { LineaHover } from "@/components/LineaHover";
+import { VideoInVista } from "@/components/sections/VideoInVista";
+
+gsap.registerPlugin(ScrollTrigger);
+
+export type ProgettoHome = {
+  id: string;
+  slug: string;
+  title: string;
+  year: string | null;
+  src: string | null;
+  srcSet: string | null;
+  video: boolean;
+  poster: string | null;
+};
+
+/*
+  Portfolio in home (Veronika, 03/12/2026): subito dopo «Chi siamo», a
+  tutto schermo. La sezione si blocca e, mentre si scorre, i primi quattro
+  progetti del portfolio (stesso ordine della pagina) salgono uno sopra
+  l'altro; quello di prima sale un po' anche lui, più lento, e resta sotto.
+  Ogni schermata ha il suo «Scopri progetto» verso la pagina del progetto.
+
+  Il blocco è quello di «Chi siamo» (ScrollTrigger con pin e scrub), solo in
+  verticale: una schermata di scorrimento per ogni progetto dopo il primo.
+
+  Testi in bianco fisso e in «difference» come la frase della hero: stanno
+  sopra foto e video qualsiasi, in tutti e due i temi.
+*/
+export function PortfolioHome({ progetti }: { progetti: ProgettoHome[] }) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const n = progetti.length;
+  const [attiva, setAttiva] = useState(0);
+  /*
+    Schermate che si vedono adesso: una sola da ferma, due durante il
+    passaggio. I video delle altre si fermano: sotto quella in vista sono
+    ancora «nello schermo» per il browser, e girerebbero tutti insieme.
+  */
+  const [vista, setVista] = useState<[number, number]>([0, 0]);
+
+  useLayoutEffect(() => {
+    const section = sectionRef.current;
+    if (!section || n < 2) return;
+
+    const ctx = gsap.context(() => {
+      const schermate = gsap.utils.toArray<HTMLElement>("[data-schermata]");
+      const tl = gsap.timeline({
+        defaults: { ease: "none", duration: 1 },
+        scrollTrigger: {
+          trigger: section,
+          pin: true,
+          // Come «Chi siamo»: la posizione insegue lo scorrimento in ~0.8s.
+          scrub: 0.8,
+          end: () => "+=" + (n - 1) * window.innerHeight,
+          invalidateOnRefresh: true,
+        },
+        /* Dall'avanzamento DISEGNATO, non da quello dello scorrimento: con
+           lo scrub il disegno arriva dopo, e i pallini e i video devono
+           seguire quello che si vede. */
+        onUpdate: () => {
+          const p = tl.progress() * (n - 1);
+          setAttiva(Math.round(p));
+          const da = Math.floor(p);
+          const a = Math.ceil(p);
+          setVista((v) => (v[0] === da && v[1] === a ? v : [da, a]));
+        },
+      });
+      schermate.forEach((s, i) => {
+        if (i === 0) return;
+        /* y: 0 insieme a yPercent: la posizione di partenza scritta nel
+           markup (translateY 100%) GSAP la leggerebbe in pixel e la
+           sommerebbe allo spostamento in percentuale. */
+        tl.fromTo(s, { y: 0, yPercent: 100 }, { y: 0, yPercent: 0 }, i - 1).to(
+          schermate[i - 1],
+          { yPercent: -20 },
+          i - 1,
+        );
+      });
+    }, section);
+
+    return () => ctx.revert();
+  }, [n]);
+
+  return (
+    <section
+      ref={sectionRef}
+      id="portfolio"
+      aria-labelledby="portfolio-titolo"
+      className="relative isolate h-svh overflow-hidden bg-box"
+    >
+      {progetti.map((p, i) => (
+        <article
+          key={p.id}
+          data-schermata
+          /* Prima che parta lo script le schermate dopo la prima aspettano
+             sotto, fuori dalla sezione: senza, si vedrebbe l'ultima. */
+          style={i ? { transform: "translateY(100%)" } : undefined}
+          className="absolute inset-0 isolate overflow-hidden bg-box will-change-transform"
+        >
+          {p.src && p.video ? (
+            <VideoInVista
+              src={p.src}
+              poster={p.poster ?? undefined}
+              fermo={i < vista[0] || i > vista[1]}
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          ) : (
+            p.src && (
+              /* eslint-disable-next-line @next/next/no-img-element --
+                 URL firmato a scadenza: next/image lo rifirmerebbe e
+                 scadrebbe in cache. */
+              <img
+                src={p.src}
+                srcSet={p.srcSet ?? undefined}
+                sizes="100vw"
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+            )
+          )}
+
+          {/* In basso a sinistra: anno, titolo e sotto il link. Non a
+              destra: da desktop in quell'angolo sta fisso l'interruttore del
+              tema, e il link ci finiva sotto. Margini della hero: 10px e 40px
+              ai lati, 40 sotto. */}
+          <div className="absolute inset-x-0 bottom-0 flex flex-col gap-6 px-[10px] pb-10 text-[#DFDFDF] mix-blend-difference xl:gap-8 xl:px-10">
+            <div>
+              {p.year && (
+                <p className="mb-[10px] text-[12px] font-medium leading-[1.1] tracking-[-0.04em] xl:mb-4 xl:text-[24px] xl:leading-[0.933]">
+                  {p.year}
+                </p>
+              )}
+              {/* Come la frase della hero: 36px da telefono, 56 da desktop. */}
+              <h3 className="max-w-[1000px] text-[36px] leading-none tracking-[-0.04em] xl:text-[56px]">
+                {p.title}
+              </h3>
+            </div>
+            <Link
+              href={`/portfolio/${p.slug}`}
+              className="w-fit shrink-0 text-[18px] leading-none tracking-[-0.04em] xl:text-[24px]"
+            >
+              <LineaHover>Scopri progetto &rarr;</LineaHover>
+              <span className="sr-only">: {p.title}</span>
+            </Link>
+          </div>
+        </article>
+      ))}
+
+      {/* Etichetta della sezione, ferma mentre i progetti scorrono: sotto
+          l'header (58px da telefono, 70 da desktop). Medium come «Servizi». */}
+      <h2
+        id="portfolio-titolo"
+        className="absolute left-[10px] top-[88px] text-[12px] font-medium leading-[1.1] tracking-[-0.04em] text-[#DFDFDF] mix-blend-difference xl:left-10 xl:top-[110px] xl:text-[24px] xl:leading-[0.933]"
+      >
+        Portfolio
+      </h2>
+
+      {/* Pallini come quelli di «Chi siamo», in colonna: lo scorrimento qui
+          è verticale. */}
+      {n > 1 && (
+        <div
+          aria-hidden
+          className="absolute right-[10px] top-1/2 flex -translate-y-1/2 flex-col gap-[5px] mix-blend-difference xl:right-10"
+        >
+          {progetti.map((p, i) => (
+            <span
+              key={p.id}
+              className={`h-[10px] w-[10px] rounded-full transition-colors duration-300 ${i === attiva ? "bg-[#DFDFDF]" : "bg-[#696969]"}`}
+            />
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}

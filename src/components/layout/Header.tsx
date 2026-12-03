@@ -39,8 +39,14 @@ function useSezioneAttiva(attivo: boolean) {
 
   useEffect(() => {
     if (!attivo) return;
-    const sezioni = NAV_ITEMS.filter((i) => i.href.startsWith("#"))
-      .map((i) => document.querySelector(i.href))
+    /* Più la sezione Portfolio della home: la sua voce porta alla pagina,
+       ma mentre si guarda la sezione è quella da accendere, non «Chi
+       siamo» che la precede. */
+    const sezioni = [
+      ...NAV_ITEMS.filter((i) => i.href.startsWith("#")).map((i) => i.href),
+      "#portfolio",
+    ]
+      .map((href) => document.querySelector(href))
       .filter(
       (el): el is Element => !!el,
     );
@@ -114,7 +120,8 @@ export function Header() {
                 attiva={
                   item.href.startsWith("#")
                     ? sezione === item.href
-                    : pathname.startsWith(item.href)
+                    : pathname.startsWith(item.href) ||
+                      sezione === `#${item.href.slice(1)}`
                 }
               >
                 {item.label}
