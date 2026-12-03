@@ -56,8 +56,15 @@ export function PortfolioHome({ progetti }: { progetti: ProgettoHome[] }) {
         scrollTrigger: {
           trigger: section,
           pin: true,
-          // Come «Chi siamo»: la posizione insegue lo scorrimento in ~0.8s.
-          scrub: 0.8,
+          /*
+            Legato allo scorrimento senza ritardo. Con lo scrub a 0,8 come
+            in «Chi siamo» i progetti inseguivano lo scorrimento — già
+            ammorbidito da Lenis — con quasi un secondo di ritardo: scorrendo
+            svelti, la sezione si sbloccava con l'ultimo progetto ancora 82px
+            sotto, e lui continuava a salire mentre lei se ne andava ed
+            entrava Metodo («si bugga», Veronika 03/12/2026).
+          */
+          scrub: true,
           end: () => "+=" + (n - 1) * window.innerHeight,
           invalidateOnRefresh: true,
         },
