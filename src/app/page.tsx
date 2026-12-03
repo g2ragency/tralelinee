@@ -51,13 +51,13 @@ export default function Home() {
           tema chiaro si confonderebbe col video.
         */}
         <div className="relative w-full">
-          {/* Figma: lh 100%, ls -4%. Enfasi col colore: grigio #696969 /
-              bianco #DFDFDF. Le righe salgono da dietro una maschera
+          {/* Figma: lh 100%, ls -4%. Tutta bianca #DFDFDF (Veronika,
+              03/12/2026): prima solo «progresso» e «meccanismo protettivo»,
+              il resto grigio #696969. Le righe salgono da dietro una maschera
               all'apertura della pagina. */}
-          <RivelaRighe className="text-[36px] leading-none tracking-[-0.04em] text-grey mix-blend-difference xl:text-[56px]">
+          <RivelaRighe className="text-[36px] leading-none tracking-[-0.04em] text-[#DFDFDF] mix-blend-difference xl:text-[56px]">
             <span className="xl:block">
-              Il concetto di <span className="text-[#DFDFDF]">progresso </span>
-              è un <span className="text-[#DFDFDF]">meccanismo protettivo</span>
+              Il concetto di progresso è un meccanismo protettivo
             </span>{" "}
             <span className="xl:block">che ci difende dai terrori del futuro</span>
           </RivelaRighe>
