@@ -13,7 +13,6 @@ export type ProgettoHome = {
   id: string;
   slug: string;
   title: string;
-  year: string | null;
   src: string | null;
   srcSet: string | null;
   video: boolean;
@@ -146,17 +145,18 @@ export function PortfolioHome({ progetti }: { progetti: ProgettoHome[] }) {
             className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/60 via-black/20 to-transparent"
           />
 
-          {/* In basso a sinistra: «anno - Portfolio», titolo e sotto il
-              link, staccato dal titolo quanto la riga sopra (10px, 16 da
+          {/* In basso a sinistra: «Portfolio», titolo e sotto il link,
+              staccato dal titolo quanto la riga sopra (10px, 16 da
               desktop). Non a destra: da desktop in quell'angolo sta fisso
-              l'interruttore del tema, e il link ci finiva sotto. Margini
-              della hero: 10px e 40px ai lati, 40 sotto. */}
-          <div className="absolute inset-x-0 bottom-0 flex flex-col gap-[10px] px-[10px] pb-10 text-white xl:gap-4 xl:px-10">
+              l'interruttore del tema, e il link ci finiva sotto. Ai lati i
+              margini della hero (10px e 40px); sotto 70px e 80 da desktop,
+              un po' più su dei 40 di prima (Veronika, 03/12/2026). */}
+          <div className="absolute inset-x-0 bottom-0 flex flex-col gap-[10px] px-[10px] pb-[70px] text-white xl:gap-4 xl:px-10 xl:pb-20">
             <div>
-              {/* L'etichetta «Portfolio» stava sopra, ferma in alto a
-                  sinistra: ora sta qui, accanto all'anno. */}
+              {/* Etichetta: era «anno - Portfolio», ora solo «Portfolio»
+                  (03/12/2026). Prima ancora stava ferma in alto a sinistra. */}
               <p className="mb-[10px] text-[12px] font-medium leading-[1.1] tracking-[-0.04em] xl:mb-4 xl:text-[24px] xl:leading-[0.933]">
-                {p.year ? `${p.year} - Portfolio` : "Portfolio"}
+                Portfolio
               </p>
               {/* Come la frase della hero: 36px da telefono, 56 da desktop. */}
               <h3 className="max-w-[1000px] text-[36px] leading-none tracking-[-0.04em] xl:text-[56px]">
@@ -167,7 +167,7 @@ export function PortfolioHome({ progetti }: { progetti: ProgettoHome[] }) {
               href={`/portfolio/${p.slug}`}
               className="w-fit shrink-0 text-[18px] leading-none tracking-[-0.04em] xl:text-[24px]"
             >
-              <LineaHover>Scopri progetto &rarr;</LineaHover>
+              <LineaHover>Scopri progetto</LineaHover>
               <span className="sr-only">: {p.title}</span>
             </Link>
           </div>

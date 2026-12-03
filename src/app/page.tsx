@@ -35,7 +35,7 @@ async function ProgettiInHome() {
   const supabase = await createClient();
   const { data } = await supabase
     .from("projects")
-    .select("id, slug, title, year, cover_path, hero_path")
+    .select("id, slug, title, cover_path, hero_path")
     .eq("published", true)
     .eq("category", "portfolio")
     .order("position");
@@ -45,7 +45,6 @@ async function ProgettiInHome() {
           id: string;
           slug: string;
           title: string;
-          year: string | null;
           cover_path: string | null;
           hero_path: string | null;
         }[]
@@ -62,7 +61,6 @@ async function ProgettiInHome() {
     id: p.id,
     slug: p.slug,
     title: p.title,
-    year: p.year,
     src: media[i]?.src ?? null,
     srcSet: media[i]?.srcSet ?? null,
     video: media[i]?.video ?? false,
@@ -128,14 +126,15 @@ export default function Home() {
           in verticale (Veronika, 03/12/2026) */}
       <ProgettiInHome />
 
-      {/* Metodo — intro e le quattro voci (A6). Nascosta per il momento:
-          vedi lib/home.ts. */}
+      {/* Clienti: fila di loghi che scorre (A8). Prima di Metodo, non più
+          dopo (Veronika, 03/12/2026). */}
+      <Clienti />
+
+      {/* Metodo — intro e le quattro voci (A6); le voci sono spente per il
+          momento: vedi lib/home.ts. */}
       {METODO_VISIBILE && <Metodo />}
 
       {/* Capabilities — digit sticky 01→05 (A4/A5) */}
-      {/* Clienti: fila di loghi che scorre (A8) */}
-      <Clienti />
-
       <Capabilities />
 
       {/* Contatti */}
