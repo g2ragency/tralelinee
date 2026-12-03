@@ -12,7 +12,7 @@ import { Capabilities } from "@/components/sections/Capabilities";
 import { Contatti } from "@/components/sections/Contatti";
 import { RivelaRighe } from "@/components/RivelaRighe";
 import { VideoInVista } from "@/components/sections/VideoInVista";
-import { METODO_VISIBILE } from "@/lib/home";
+import { METODO_VISIBILE, PRIMO_IN_HOME } from "@/lib/home";
 import { createClient } from "@/lib/supabase/server";
 import { immaginiFirmate } from "@/lib/media";
 import {
@@ -21,9 +21,10 @@ import {
 } from "@/components/sections/PortfolioHome";
 
 /*
-  I primi quattro progetti del portfolio, nello stesso ordine della pagina
-  /portfolio e con la stessa regola (solo i pubblicati). La copertina è
-  l'anteprima del progetto; senza, si prende la foto o il video d'apertura.
+  Quattro progetti del portfolio: solo i pubblicati e solo quelli
+  «Portfolio», non i case study; davanti quello scelto in lib/home.ts, poi
+  gli altri nell'ordine della pagina /portfolio. La copertina è l'anteprima
+  del progetto; senza, si prende la foto o il video d'apertura.
 
   Per questo la home non è più statica: le immagini stanno in un archivio
   privato e i loro indirizzi firmati scadono, quindi vanno fatti a ogni
@@ -36,9 +37,9 @@ async function ProgettiInHome() {
     .from("projects")
     .select("id, slug, title, year, cover_path, hero_path")
     .eq("published", true)
-    .order("position")
-    .limit(4);
-  const righe =
+    .eq("category", "portfolio")
+    .order("position");
+  const tutte =
     (data as
       | {
           id: string;
@@ -49,6 +50,10 @@ async function ProgettiInHome() {
           hero_path: string | null;
         }[]
       | null) ?? [];
+  const primo = tutte.find((p) => p.slug === PRIMO_IN_HOME);
+  const righe = (
+    primo ? [primo, ...tutte.filter((p) => p !== primo)] : tutte
+  ).slice(0, 4);
   if (!righe.length) return null;
   const media = await immaginiFirmate(
     righe.map((p) => p.cover_path ?? p.hero_path),

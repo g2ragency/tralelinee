@@ -30,8 +30,9 @@ export type ProgettoHome = {
   Il blocco è quello di «Chi siamo» (ScrollTrigger con pin e scrub), solo in
   verticale: una schermata di scorrimento per ogni progetto dopo il primo.
 
-  Testi in bianco fisso e in «difference» come la frase della hero: stanno
-  sopra foto e video qualsiasi, in tutti e due i temi.
+  Testi bianchi in tutti e due i temi (Veronika, 03/12/2026): prima erano in
+  «difference» come la frase della hero, e sulle foto prendevano i colori
+  opposti (gialli sul blu e così via).
 */
 export function PortfolioHome({ progetti }: { progetti: ProgettoHome[] }) {
   const sectionRef = useRef<HTMLElement>(null);
@@ -127,17 +128,29 @@ export function PortfolioHome({ progetti }: { progetti: ProgettoHome[] }) {
             )
           )}
 
-          {/* In basso a sinistra: anno, titolo e sotto il link. Non a
-              destra: da desktop in quell'angolo sta fisso l'interruttore del
-              tema, e il link ci finiva sotto. Margini della hero: 10px e 40px
-              ai lati, 40 sotto. */}
-          <div className="absolute inset-x-0 bottom-0 flex flex-col gap-6 px-[10px] pb-10 text-[#DFDFDF] mix-blend-difference xl:gap-8 xl:px-10">
+          {/*
+            Sfumatura scura in fondo, dietro i testi: col bianco pieno al
+            posto della «difference» il testo deve leggersi anche sulle foto
+            chiare. La copertina di «L'arte sopravviverà alle sue rovine» in
+            basso a sinistra è carta bianca, e lì il titolo spariva.
+          */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/60 via-black/20 to-transparent"
+          />
+
+          {/* In basso a sinistra: «anno - Portfolio», titolo e sotto il
+              link, staccato dal titolo quanto la riga sopra (10px, 16 da
+              desktop). Non a destra: da desktop in quell'angolo sta fisso
+              l'interruttore del tema, e il link ci finiva sotto. Margini
+              della hero: 10px e 40px ai lati, 40 sotto. */}
+          <div className="absolute inset-x-0 bottom-0 flex flex-col gap-[10px] px-[10px] pb-10 text-white xl:gap-4 xl:px-10">
             <div>
-              {p.year && (
-                <p className="mb-[10px] text-[12px] font-medium leading-[1.1] tracking-[-0.04em] xl:mb-4 xl:text-[24px] xl:leading-[0.933]">
-                  {p.year}
-                </p>
-              )}
+              {/* L'etichetta «Portfolio» stava sopra, ferma in alto a
+                  sinistra: ora sta qui, accanto all'anno. */}
+              <p className="mb-[10px] text-[12px] font-medium leading-[1.1] tracking-[-0.04em] xl:mb-4 xl:text-[24px] xl:leading-[0.933]">
+                {p.year ? `${p.year} - Portfolio` : "Portfolio"}
+              </p>
               {/* Come la frase della hero: 36px da telefono, 56 da desktop. */}
               <h3 className="max-w-[1000px] text-[36px] leading-none tracking-[-0.04em] xl:text-[56px]">
                 {p.title}
@@ -154,17 +167,15 @@ export function PortfolioHome({ progetti }: { progetti: ProgettoHome[] }) {
         </article>
       ))}
 
-      {/* Etichetta della sezione, ferma mentre i progetti scorrono: sotto
-          l'header (58px da telefono, 70 da desktop). Medium come «Servizi». */}
-      <h2
-        id="portfolio-titolo"
-        className="absolute left-[10px] top-[88px] text-[12px] font-medium leading-[1.1] tracking-[-0.04em] text-[#DFDFDF] mix-blend-difference xl:left-10 xl:top-[110px] xl:text-[24px] xl:leading-[0.933]"
-      >
+      {/* Titolo della sezione solo per chi usa un lettore di schermo: quello
+          a vista stava in alto a sinistra ed è passato accanto all'anno. */}
+      <h2 id="portfolio-titolo" className="sr-only">
         Portfolio
       </h2>
 
       {/* Pallini come quelli di «Chi siamo», in colonna: lo scorrimento qui
-          è verticale. */}
+          è verticale. Loro restano in «difference»: stanno a metà altezza,
+          fuori dalla sfumatura, e bianchi sparivano sulle foto chiare. */}
       {n > 1 && (
         <div
           aria-hidden
