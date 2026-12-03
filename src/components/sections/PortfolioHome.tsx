@@ -149,9 +149,10 @@ export function PortfolioHome({ progetti }: { progetti: ProgettoHome[] }) {
               staccato dal titolo quanto la riga sopra (10px, 16 da
               desktop). Non a destra: da desktop in quell'angolo sta fisso
               l'interruttore del tema, e il link ci finiva sotto. Ai lati i
-              margini della hero (10px e 40px); sotto 70px e 80 da desktop,
-              un po' più su dei 40 di prima (Veronika, 03/12/2026). */}
-          <div className="absolute inset-x-0 bottom-0 flex flex-col gap-[10px] px-[10px] pb-[70px] text-white xl:gap-4 xl:px-10 xl:pb-20">
+              margini della hero (10px e 40px); sotto 110px e 140 da
+              desktop: è salito due volte, da 40 a 70/80 e poi fin qui
+              (Veronika, 03/12/2026). */}
+          <div className="absolute inset-x-0 bottom-0 flex flex-col gap-[10px] px-[10px] pb-[110px] text-white xl:gap-4 xl:px-10 xl:pb-[140px]">
             <div>
               {/* Etichetta: era «anno - Portfolio», ora solo «Portfolio»
                   (03/12/2026). Prima ancora stava ferma in alto a sinistra. */}

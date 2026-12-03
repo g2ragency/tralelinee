@@ -77,9 +77,13 @@ export function EvidenziaScroll({
     /*
       GSAP non tocca i caratteri: fa avanzare un numero da 0 a 1 con lo
       scroll e l'opacità di ognuno la calcola `dipingi`, che scrive e basta.
-      Il numero segue lo scorrimento senza ritardo: lo scorrimento è già
-      ammorbidito da Lenis, e lo scrub a 0,6 di prima lasciava l'accensione
-      indietro di un buon 9%.
+      Il numero insegue lo scorrimento in 0,4 secondi (scrub). Legato senza
+      ritardo (scrub: true, 03/12/2026) copiava gli strappi della rotella:
+      a ogni scatto Lenis riparte di colpo e poi rallenta, e l'accensione
+      passava da +0,2% a +1,6% per fotogramma — su una pagina che scorre
+      non si nota, su lettere che si accendono in 10px sì («scattano in
+      continuazione», Veronika). Con 0,6 restava indietro di un 9%: 0,4 è
+      il compromesso.
 
       Prima era un tween scaglionato sui caratteri: GSAP leggeva l'opacità
       di partenza di ognuno alternando letture e scritture, e il browser
@@ -119,7 +123,7 @@ export function EvidenziaScroll({
             trigger: root,
             start: inizio,
             end: fine,
-            scrub: true,
+            scrub: 0.4,
           },
         });
       }, root);
