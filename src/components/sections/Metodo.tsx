@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { EvidenziaScroll } from "@/components/EvidenziaScroll";
+import { METODO_SCHEDE_VISIBILI } from "@/lib/home";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -87,51 +88,54 @@ export function Metodo() {
         />
       </section>
 
-      <section
-        aria-label="Metodo — i quattro punti"
-        className="flex min-h-svh flex-col justify-center px-[10px] py-24 xl:px-10 xl:py-28"
-      >
-        {/* Da desktop l'etichetta sta a sinistra delle schede, non sopra. */}
-        <div className="xl:grid xl:grid-cols-[220px_1fr]">
-          <p className={`mb-[10px] xl:mb-0 ${ETICHETTA}`}>Metodo</p>
+      {/* Le quattro schede sono spente per il momento (lib/home.ts). */}
+      {METODO_SCHEDE_VISIBILI && (
+        <section
+          aria-label="Metodo — i quattro punti"
+          className="flex min-h-svh flex-col justify-center px-[10px] py-24 xl:px-10 xl:py-28"
+        >
+          {/* Da desktop l'etichetta sta a sinistra delle schede, non sopra. */}
+          <div className="xl:grid xl:grid-cols-[220px_1fr]">
+            <p className={`mb-[10px] xl:mb-0 ${ETICHETTA}`}>Metodo</p>
 
-          {/* Figma: schede 15px di raggio, fondo GRIGIO2, 20px di padding
-              interno e 20px fra riga e riga; da mobile in colonna a 12px. */}
-          <ol
-            ref={schede}
-            className="grid gap-[12px] xl:grid-cols-2 xl:gap-[20px]"
-          >
-            {ITEMS.map((it, i) => (
-              <li key={it.title} className="rounded-[15px] bg-box p-[20px]">
-                {/* Pallino numerato 25x25, numero 14px: resta uguale a ogni
-                    misura, e' gia' la taglia minima. */}
-                <span
-                  aria-hidden
-                  className="flex h-[25px] w-[25px] items-center justify-center rounded-full bg-grey text-[14px] leading-none tracking-[-0.04em] text-white"
-                >
-                  {i + 1}
-                </span>
-                {/* 20px di stacco fra pallino, titolo e descrizione. */}
-                <h3 className="pt-[20px] text-[18px] font-normal leading-none tracking-[-0.04em] xl:text-[24px]">
-                  {it.title}
-                </h3>
-                {/*
-                  Il testo si accende con lo scroll come l'intro. Qui pero' il
-                  colore pieno e' il GRIGIO1 della descrizione, non il bianco:
-                  EvidenziaScroll anima l'opacita', quindi il punto d'arrivo
-                  lo decide la classe.
-                */}
-                <EvidenziaScroll
-                  paragrafi={[it.desc]}
-                  classeP="pt-[20px] text-[14px] leading-[1.4] tracking-[-0.04em] text-grey xl:text-[24px]"
-                  inizio="top 90%"
-                  fine="top 45%"
-                />
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
+            {/* Figma: schede 15px di raggio, fondo GRIGIO2, 20px di padding
+                interno e 20px fra riga e riga; da mobile in colonna a 12px. */}
+            <ol
+              ref={schede}
+              className="grid gap-[12px] xl:grid-cols-2 xl:gap-[20px]"
+            >
+              {ITEMS.map((it, i) => (
+                <li key={it.title} className="rounded-[15px] bg-box p-[20px]">
+                  {/* Pallino numerato 25x25, numero 14px: resta uguale a ogni
+                      misura, e' gia' la taglia minima. */}
+                  <span
+                    aria-hidden
+                    className="flex h-[25px] w-[25px] items-center justify-center rounded-full bg-grey text-[14px] leading-none tracking-[-0.04em] text-white"
+                  >
+                    {i + 1}
+                  </span>
+                  {/* 20px di stacco fra pallino, titolo e descrizione. */}
+                  <h3 className="pt-[20px] text-[18px] font-normal leading-none tracking-[-0.04em] xl:text-[24px]">
+                    {it.title}
+                  </h3>
+                  {/*
+                    Il testo si accende con lo scroll come l'intro. Qui pero' il
+                    colore pieno e' il GRIGIO1 della descrizione, non il bianco:
+                    EvidenziaScroll anima l'opacita', quindi il punto d'arrivo
+                    lo decide la classe.
+                  */}
+                  <EvidenziaScroll
+                    paragrafi={[it.desc]}
+                    classeP="pt-[20px] text-[14px] leading-[1.4] tracking-[-0.04em] text-grey xl:text-[24px]"
+                    inizio="top 90%"
+                    fine="top 45%"
+                  />
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )}
     </>
   );
 }
