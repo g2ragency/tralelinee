@@ -42,8 +42,11 @@ export function EvidenziaScroll({
   paragrafi: string[];
   classeP?: string;
   /*
-    Prima dell'accensione, le righe entrano da dietro una maschera (vedi
-    lib/rivela). L'accensione parte a salita finita, sui nodi ripristinati.
+    Le righe entrano da dietro una maschera (vedi lib/rivela). L'accensione
+    non la aspetta più: si muovono le parole, si accendono i caratteri, e
+    sono elementi diversi. Aspettandola, in Metodo l'accensione restava
+    ferma per quasi due secondi e poi rincorreva lo scorrimento (misurato il
+    03/12: a 0% quando doveva essere al 45%).
   */
   rivela?: boolean;
   /*
@@ -73,8 +76,10 @@ export function EvidenziaScroll({
 
     /*
       GSAP non tocca i caratteri: fa avanzare un numero da 0 a 1 con lo
-      scroll (con la stessa morbidezza, scrub 0.6) e l'opacità di ognuno la
-      calcola `dipingi`, che scrive e basta.
+      scroll e l'opacità di ognuno la calcola `dipingi`, che scrive e basta.
+      Il numero segue lo scorrimento senza ritardo: lo scorrimento è già
+      ammorbidito da Lenis, e lo scrub a 0,6 di prima lasciava l'accensione
+      indietro di un buon 9%.
 
       Prima era un tween scaglionato sui caratteri: GSAP leggeva l'opacità
       di partenza di ognuno alternando letture e scritture, e il browser
@@ -114,20 +119,16 @@ export function EvidenziaScroll({
             trigger: root,
             start: inizio,
             end: fine,
-            scrub: 0.6,
+            scrub: true,
           },
         });
       }, root);
     };
 
-    let fermaRivela: (() => void) | undefined;
-    if (rivela) {
-      fermaRivela = rivelaParole([...root.querySelectorAll<HTMLElement>("p")], {
-        alTermine: accendi,
-      });
-    } else {
-      accendi();
-    }
+    const fermaRivela = rivela
+      ? rivelaParole([...root.querySelectorAll<HTMLElement>("p")])
+      : undefined;
+    accendi();
 
     return () => {
       fermaRivela?.();

@@ -45,77 +45,95 @@ const POWER3_OUT = "cubic-bezier(0.215, 0.61, 0.355, 1)";
 const NASCOSTA = { transform: "translateY(110%)", clipPath: "inset(0 0 110% 0)" };
 const VISIBILE = { transform: "translateY(0)", clipPath: "inset(0 0 0% 0)" };
 
-export function rivelaParole(
-  paragrafi: HTMLElement[],
-  { alTermine }: { alTermine?: () => void },
-) {
+/*
+  Ogni paragrafo sale per conto suo, quando la SUA cima entra in vista, e le
+  righe si contano dentro il paragrafo (Veronika, 03/12/2026: Metodo
+  «ritarda e si intoppa»). Prima partivano tutti al primo, con le righe
+  contate di fila: le due di Metodo fanno dieci righe, e l'ultima saliva
+  quasi due secondi dopo, mentre si stava già leggendo più sotto.
+*/
+export function rivelaParole(paragrafi: HTMLElement[]) {
   const mostra = () =>
     paragrafi.forEach((el) => el.classList.remove("invisible"));
 
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     mostra();
-    alTermine?.();
     return () => {};
   }
 
   let vivo = true;
-  let trigger: ScrollTrigger | null = null;
-  let animazioni: Animation[] = [];
-  const parole = paragrafi.flatMap((p) => [
+  const trigger: ScrollTrigger[] = [];
+  const animazioni = new Set<Animation>();
+  const gruppi = paragrafi.map((p) => [
     ...p.querySelectorAll<HTMLElement>("[data-parola]"),
   ]);
-  const pulisci = () =>
+  const pulisci = (parole: HTMLElement[]) =>
     parole.forEach((w) => {
       w.style.transform = "";
       w.style.clipPath = "";
     });
 
   document.fonts.ready.then(() => {
-    if (!vivo || parole.length === 0) return;
-    // Una sola lettura: la riga di ogni parola è la sua quota.
-    const quote = parole.map((w) => Math.round(w.getBoundingClientRect().top));
-    const righe: number[] = [];
-    let riga = -1;
-    quote.forEach((y, i) => {
-      if (i === 0 || Math.abs(y - quote[i - 1]) > 2) riga++;
-      righe.push(riga);
-    });
-    // Nascoste finché il testo non entra in vista.
-    parole.forEach((w) => Object.assign(w.style, NASCOSTA));
+    if (!vivo) return;
+    // Una sola lettura per tutto il testo: la riga di ogni parola è la sua
+    // quota. Prima di scrivere qualunque stile, o ogni lettura rifarebbe
+    // l'impaginazione.
+    const quote = gruppi.map((parole) =>
+      parole.map((w) => Math.round(w.getBoundingClientRect().top)),
+    );
+    // Nascoste finché il loro paragrafo non entra in vista.
+    gruppi.forEach((parole) =>
+      parole.forEach((w) => Object.assign(w.style, NASCOSTA)),
+    );
     mostra();
 
-    trigger = ScrollTrigger.create({
-      trigger: paragrafi[0],
-      start: "top 85%",
-      once: true,
-      onEnter() {
-        animazioni = parole.map((w, i) =>
-          w.animate([NASCOSTA, VISIBILE], {
-            duration: 900,
-            delay: righe[i] * 100,
-            easing: POWER3_OUT,
-            fill: "both",
-          }),
-        );
-        // L'animazione tiene lo stato: lo stile scritto a mano non serve più.
-        pulisci();
-        Promise.all(animazioni.map((a) => a.finished))
-          .then(() => {
-            if (!vivo) return;
-            animazioni.forEach((a) => a.cancel());
-            animazioni = [];
-            alTermine?.();
-          })
-          .catch(() => {});
-      },
+    gruppi.forEach((parole, k) => {
+      if (parole.length === 0) return;
+      const righe: number[] = [];
+      let riga = -1;
+      quote[k].forEach((y, i) => {
+        if (i === 0 || Math.abs(y - quote[k][i - 1]) > 2) riga++;
+        righe.push(riga);
+      });
+
+      trigger.push(
+        ScrollTrigger.create({
+          trigger: paragrafi[k],
+          start: "top 85%",
+          once: true,
+          onEnter() {
+            const queste = parole.map((w, i) =>
+              w.animate([NASCOSTA, VISIBILE], {
+                duration: 900,
+                delay: righe[i] * 100,
+                easing: POWER3_OUT,
+                fill: "both",
+              }),
+            );
+            queste.forEach((a) => animazioni.add(a));
+            // L'animazione tiene lo stato: lo stile scritto a mano non serve
+            // più.
+            pulisci(parole);
+            Promise.all(queste.map((a) => a.finished))
+              .then(() => {
+                if (!vivo) return;
+                queste.forEach((a) => {
+                  a.cancel();
+                  animazioni.delete(a);
+                });
+              })
+              .catch(() => {});
+          },
+        }),
+      );
     });
   });
 
   return () => {
     vivo = false;
-    trigger?.kill();
+    trigger.forEach((t) => t.kill());
     animazioni.forEach((a) => a.cancel());
-    pulisci();
+    gruppi.forEach(pulisci);
   };
 }
 
