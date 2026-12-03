@@ -201,7 +201,7 @@ export function ElencoProgetti({
                     group-hover di Tailwind 4 vale solo dove il mouse esiste: dal
                     telefono resta la copertina.
                   */}
-                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[20px] bg-box">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[15px] bg-box">
                     {p.hover && (
                       /* eslint-disable-next-line @next/next/no-img-element --
                          URL firmato a scadenza: next/image lo rifirmerebbe e

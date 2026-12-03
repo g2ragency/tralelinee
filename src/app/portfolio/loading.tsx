@@ -1,7 +1,7 @@
 /*
   Come per l'area riservata: qualcosa da vedere al clic, invece della pagina
   di prima che resta ferma. Le sagome hanno le misure delle card dell'elenco
-  (4:3, raggio 20px), così l'arrivo del contenuto non sposta nulla.
+  (4:3, raggio 15px), così l'arrivo del contenuto non sposta nulla.
 */
 export default function Caricamento() {
   return (
@@ -15,7 +15,7 @@ export default function Caricamento() {
       <ul className="mt-[65px] grid animate-pulse gap-x-[20px] gap-y-[30px] motion-reduce:animate-none xl:mt-[60px] xl:grid-cols-2 xl:gap-y-[44px]">
         {[0, 1].map((i) => (
           <li key={i}>
-            <div className="aspect-[4/3] w-full rounded-[20px] bg-box" />
+            <div className="aspect-[4/3] w-full rounded-[15px] bg-box" />
             <div className="mt-2 h-[22px] w-[120px] rounded bg-box" />
             <div className="mt-1 h-[36px] w-[220px] rounded bg-box" />
           </li>

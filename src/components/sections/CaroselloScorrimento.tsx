@@ -101,7 +101,7 @@ export function CaroselloScorrimento({
                 key={i}
                 /* Da computer se ne vedono due e mezza, da telefono una e un
                    pezzo: si capisce che la fila continua. */
-                className={`w-[calc((100vw-20px)/1.3)] shrink-0 overflow-hidden rounded-[15px] bg-box xl:w-[calc((100vw-80px)/2.5)] xl:rounded-[30px] ${aspetto}`}
+                className={`w-[calc((100vw-20px)/1.3)] shrink-0 overflow-hidden rounded-[15px] bg-box xl:w-[calc((100vw-80px)/2.5)] ${aspetto}`}
               >
                 {f && (
                   /* eslint-disable-next-line @next/next/no-img-element --

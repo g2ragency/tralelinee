@@ -37,7 +37,7 @@ export default function CaricamentoProgetto() {
         {/* Hero: 16:9 da mobile, 21:9 da desktop, come in page.tsx. */}
         <div
           aria-hidden
-          className="mt-[46px] aspect-video w-full rounded-[15px] bg-box xl:mt-[60px] xl:aspect-[21/9] xl:rounded-[30px]"
+          className="mt-[46px] aspect-video w-full rounded-[15px] bg-box xl:mt-[60px] xl:aspect-[21/9]"
         />
       </div>
     </main>

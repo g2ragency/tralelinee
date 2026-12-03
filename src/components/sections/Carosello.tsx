@@ -77,7 +77,7 @@ export function Carosello({ urls }: { urls: string[] }) {
           key={i}
           /* Fondo dei riquadri = Nero2, il colore del profilo per le
              superfici, non un grigio trasparente qualsiasi. */
-          className="aspect-[268/300] w-[268px] shrink-0 snap-start overflow-hidden rounded-[15px] bg-box xl:aspect-[596/760] xl:w-[clamp(260px,calc((100%-18px)/2.2),680px)] xl:rounded-[30px]"
+          className="aspect-[268/300] w-[268px] shrink-0 snap-start overflow-hidden rounded-[15px] bg-box xl:aspect-[596/760] xl:w-[clamp(260px,calc((100%-18px)/2.2),680px)]"
         >
           {/* eslint-disable-next-line @next/next/no-img-element --
               URL firmato a scadenza: next/image lo cacherebbe oltre la validità. */}

@@ -60,7 +60,8 @@ function embedUrl(raw: string): string | null {
 
 /*
   Media — immagine o video a piena larghezza.
-  Figma: 1360×765 su base 1440 (16:9), angoli 30px.
+  Figma: 1360×765 su base 1440 (16:9), angoli 30px nel Figma, 15 sul
+  sito come tutti i riquadri (Veronika, 03/12/2026).
 
   Da desktop il riquadro è più basso, 21:9 (1360×583): a 16:9 il primo e
   l'ultimo riquadro della pagina erano troppo alti (Veronika, 01/12/2026).
@@ -78,7 +79,7 @@ async function MediaRender({
   const alt = s(content.alt);
   const base =
     /* Nero2 quando non c'è ancora un'immagine, come i riquadri del carosello */
-    "relative w-full overflow-hidden rounded-[15px] bg-box aspect-video xl:rounded-[30px]";
+    "relative w-full overflow-hidden rounded-[15px] bg-box aspect-video";
   const cornice = `${base} xl:aspect-[21/9]`;
 
   if (tipo === "video_embed") {
@@ -234,7 +235,7 @@ async function ImmaginiRender({ content }: { content: SectionContent }) {
       {celle.map((im, i) => (
         <div
           key={i}
-          className={`w-full overflow-hidden rounded-[15px] bg-box xl:rounded-[30px] ${
+          className={`w-full overflow-hidden rounded-[15px] bg-box ${
             libera ? (im?.w ? "" : "aspect-video") : f.aspetto
           }`}
           /* Proporzione libera ma nota dal nome del file: il riquadro ha già
@@ -418,14 +419,14 @@ function GrigliaRender({ content }: { content: SectionContent }) {
   if (sopra.length === 0 && !testo) return null;
 
   return (
-    /* Figma: 14px fra righe e colonne, riquadri #1B1B1B raggio 20px */
+    /* Figma: 14px fra righe e colonne, riquadri #1B1B1B raggio 20px nel Figma, 15 sul sito */
     <section className="flex flex-col gap-[10px] xl:gap-[14px]">
       <FilaBox boxes={sopra} variante="sopra" />
       {testo && (
         <div
           /* 30px, interlinea 120%, spaziatura -4%, GRIGIO1; il grassetto
              non ingrossa, schiarisce — l'enfasi qui è di colore. */
-          className="rounded-[15px] bg-box p-[20px] text-[18px] xl:px-[30px] xl:py-[28px] leading-[1.2] tracking-[-0.04em] text-grey xl:rounded-[20px] xl:text-[30px] [&_a]:underline [&_p]:mt-[1.2em] [&_p:first-child]:mt-0 [&_strong]:font-normal [&_strong]:text-foreground"
+          className="rounded-[15px] bg-box p-[20px] text-[18px] xl:px-[30px] xl:py-[28px] leading-[1.2] tracking-[-0.04em] text-grey xl:text-[30px] [&_a]:underline [&_p]:mt-[1.2em] [&_p:first-child]:mt-0 [&_strong]:font-normal [&_strong]:text-foreground"
           dangerouslySetInnerHTML={{ __html: testo }}
         />
       )}
@@ -516,7 +517,7 @@ async function VideoTreRender({ content }: { content: SectionContent }) {
       {video.map((v, i) => (
         <div
           key={i}
-          className="relative aspect-[440/583] overflow-hidden rounded-[15px] bg-box md:aspect-auto xl:rounded-[30px]"
+          className="relative aspect-[440/583] overflow-hidden rounded-[15px] bg-box md:aspect-auto"
         >
           {v?.video && (
             <VideoInVista
