@@ -12,6 +12,7 @@ import { Capabilities } from "@/components/sections/Capabilities";
 import { Contatti } from "@/components/sections/Contatti";
 import { RivelaRighe } from "@/components/RivelaRighe";
 import { VideoInVista } from "@/components/sections/VideoInVista";
+import { METODO_VISIBILE } from "@/lib/home";
 
 export default function Home() {
   return (
@@ -66,8 +67,9 @@ export default function Home() {
       {/* Chi Siamo — scroll orizzontale pinnato (A3) */}
       <ChiSiamo />
 
-      {/* Metodo — intro e le quattro voci (A6) */}
-      <Metodo />
+      {/* Metodo — intro e le quattro voci (A6). Nascosta per il momento:
+          vedi lib/home.ts. */}
+      {METODO_VISIBILE && <Metodo />}
 
       {/* Capabilities — digit sticky 01→05 (A4/A5) */}
       {/* Clienti: fila di loghi che scorre (A8) */}

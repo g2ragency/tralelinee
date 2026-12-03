@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Logo } from "./Logo";
 import { VoceMenu } from "./VoceMenu";
 import { ThemeSwitch } from "@/components/ThemeToggle";
+import { METODO_VISIBILE } from "@/lib/home";
 
 /*
   Header: logo espandibile + menu inline sopra il breakpoint xl,
@@ -22,7 +23,8 @@ const NAV_ITEMS = [
   { label: "Metodo", mobileLabel: "Metodo", href: "#metodo" },
   { label: "Capabilities", mobileLabel: "Servizi", href: "#capabilities" },
   { label: "Contatti", mobileLabel: "Contatti", href: "#contatti" },
-];
+  // Metodo nascosta per il momento (lib/home.ts): via anche la sua voce.
+].filter((voce) => METODO_VISIBILE || voce.href !== "#metodo");
 
 /*
   Voce attiva = la sezione che sta attraversando la metà dello schermo.
