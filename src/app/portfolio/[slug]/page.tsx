@@ -292,11 +292,12 @@ export default async function CaseStudyPage({
         riga, col loro titolo: come gli ospiti di Demarcazioni (Veronika,
         19/11). Prima qui c'erano «Torna all'indice», doppione del link in
         cima, e «Guarda il prossimo progetto».
-        Figma: 24px Regular, interlinea 120%, spaziatura -4%, #C4C4C4.
+        Figma: 24px Regular, interlinea 120%, spaziatura -4%, #C4C4C4. Da
+        mobile 18px, era 14 (Veronika, 04/12/2026).
       */}
       <nav
         aria-label="Altri progetti"
-        className="mt-[16px] flex items-start justify-between gap-6 text-[14px] leading-[1.2] tracking-[-0.04em] text-[#C4C4C4] xl:mt-[95px] xl:text-[24px]"
+        className="mt-[16px] flex items-start justify-between gap-6 text-[18px] leading-[1.2] tracking-[-0.04em] text-[#C4C4C4] xl:mt-[95px] xl:text-[24px]"
       >
         {precedenteProgetto ? (
           <Link href={`/portfolio/${precedenteProgetto.slug}`} className="max-w-[48%]">
