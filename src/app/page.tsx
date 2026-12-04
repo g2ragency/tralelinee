@@ -12,7 +12,12 @@ import { Capabilities } from "@/components/sections/Capabilities";
 import { Contatti } from "@/components/sections/Contatti";
 import { RivelaRighe } from "@/components/RivelaRighe";
 import { VideoInVista } from "@/components/sections/VideoInVista";
-import { METODO_VISIBILE, PRIMO_IN_HOME } from "@/lib/home";
+import {
+  METODO_VISIBILE,
+  PRIMO_IN_HOME,
+  SOLO_TELEFONO,
+  VIDEO_HERO_PREDEFINITO,
+} from "@/lib/home";
 import { createClient } from "@/lib/supabase/server";
 import { immaginiFirmate } from "@/lib/media";
 import {
@@ -69,27 +74,71 @@ async function ProgettiInHome() {
   return <PortfolioHome progetti={progetti} />;
 }
 
+/*
+  Video della hero (Veronika, 04/12/2026): quello scelto nell'area
+  riservata, Admin → Homepage. Senza, o se la tabella non c'è ancora
+  (migrazione 0009) o l'archivio non risponde, lo showreel che sta nel sito
+  (lib/home.ts): la hero non resta mai vuota.
+
+  Il video sta nell'archivio privato come quelli dei progetti, quindi
+  l'indirizzo si firma qui a ogni apertura (e si riusa per un'ora, vedi
+  lib/media.ts). Il primo fotogramma, che l'admin crea caricando il video,
+  si vede mentre arriva. Con la versione per telefono, quella va agli
+  schermi fino a 767px; il fotogramma resta quello del video per computer.
+*/
+async function videoHero() {
+  try {
+    const supabase = await createClient();
+    const { data } = await supabase
+      .from("home_settings")
+      .select("hero_video_path, hero_video_mobile_path")
+      .eq("id", true)
+      .maybeSingle();
+    const computer = data?.hero_video_path;
+    if (computer) {
+      const telefono = data.hero_video_mobile_path;
+      const [c, t] = await immaginiFirmate([computer, telefono]);
+      if (c) {
+        return {
+          chiave: `${computer}|${telefono ?? ""}`,
+          sorgenti: [
+            ...(t ? [{ src: t.src, media: SOLO_TELEFONO }] : []),
+            { src: c.src },
+          ],
+          poster: c.poster ?? t?.poster,
+        };
+      }
+    }
+  } catch {
+    // Archivio irraggiungibile: si resta sullo showreel del sito.
+  }
+  return VIDEO_HERO_PREDEFINITO;
+}
+
+async function VideoHero() {
+  const video = await videoHero();
+  return (
+    /* Gira solo mentre si vede; «auto» perché è la prima cosa della
+       pagina e deve partire subito. La chiave è il video e non l'indirizzo
+       firmato: cambia solo quando si sceglie un altro video. */
+    <VideoInVista
+      key={video.chiave}
+      sorgenti={video.sorgenti}
+      poster={video.poster}
+      preload="auto"
+      className="absolute inset-0 -z-10 h-full w-full object-cover"
+    />
+  );
+}
+
 export default function Home() {
   return (
     <main>
       {/* Hero — showreel a tutto schermo e la frase in basso */}
       {/* Testo in basso a ogni misura */}
       <section className="relative isolate flex min-h-svh items-end overflow-hidden px-[10px] pb-10 xl:px-10">
-        {/*
-          Showreel di sfondo (Veronika, 26/11; nuova versione 30/11): a tutto schermo dietro il
-          testo. Compresso da 74 MB a 7,4 MB (1920px) e 4 MB (1280px, per i
-          telefoni), senza audio. Sta in /public e non nel bucket: la home è
-          statica e non deve firmare indirizzi. Gira solo mentre si vede.
-        */}
-        <VideoInVista
-          sorgenti={[
-            { src: "/video/showreel-home-3.w1280.mp4", media: "(max-width: 767px)" },
-            { src: "/video/showreel-home-3.w1920.mp4" },
-          ]}
-          poster="/video/showreel-home-3.poster.avif"
-          preload="auto"
-          className="absolute inset-0 -z-10 h-full w-full object-cover"
-        />
+        {/* Showreel di sfondo, a tutto schermo dietro il testo. */}
+        <VideoHero />
         {/*
           Frase (Veronika, 26/11): più piccola e, da computer, su due righe.
           La prima metà misura 20,9 volte il corpo: 56px stanno anche nei

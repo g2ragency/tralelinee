@@ -11,6 +11,7 @@ import {
   type FileArchivio,
   type Voce,
 } from "@/lib/libreria";
+import { tabellaMancante } from "@/lib/home";
 
 /*
   Libreria dei file già caricati, da cui scegliere invece di ricaricare lo
@@ -23,6 +24,9 @@ import {
 */
 
 const BUCKET = "portfolio-media";
+/* La homepage fra gli «usi» dei file: lo stesso id che il suo campo passa
+   come `projectId`, così nella libreria aperta da lì viene per prima. */
+const HOME = "home";
 
 type Dati = {
   voci: Voce[];
@@ -40,9 +44,21 @@ async function leggiUsi() {
   const supabase = createClient();
   if (!supabase) return null;
   /* Riga intera: ogni colonna con un file conta (copertine, apertura e la
-     sua anteprima), comprese quelle aggiunte in futuro. */
-  const { data: progetti, error } = await supabase.from("projects").select("*");
+     sua anteprima), comprese quelle aggiunte in futuro. Anche la homepage
+     usa i file della libreria (il video della hero, 04/12/2026): conta
+     come un progetto, «Homepage», così il suo video non si può eliminare
+     mentre è in uso. Senza la migrazione 0009 la tabella non c'è e non
+     c'è niente da contare; con un altro errore non si rischia. */
+  const [{ data: progetti, error }, home] = await Promise.all([
+    supabase.from("projects").select("*"),
+    supabase.from("home_settings").select("*"),
+  ]);
   if (error || !progetti) return null;
+  if (home.error && !tabellaMancante(home.error)) return null;
+  const righe = [
+    ...progetti,
+    ...(home.data ?? []).map((r) => ({ ...r, id: HOME })),
+  ];
 
   // A pagine: il database non restituisce più di mille righe per volta.
   const sezioni: { project_id: string; content: unknown }[] = [];
@@ -57,9 +73,9 @@ async function leggiUsi() {
     if (data.length < 1000) break;
   }
 
-  const titoli: Record<string, string> = {};
+  const titoli: Record<string, string> = { [HOME]: "Homepage" };
   for (const p of progetti) titoli[p.id] = p.title || "Senza titolo";
-  return { usi: usiDeiFile(progetti, sezioni), titoli };
+  return { usi: usiDeiFile(righe, sezioni), titoli };
 }
 
 async function leggiLibreria(): Promise<Dati | null> {

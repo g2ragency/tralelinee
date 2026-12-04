@@ -29,6 +29,12 @@ export default async function AdminPage() {
       testo: "Crea e modifica i progetti del portfolio e i loro case study.",
       badge: progetti ? `${progetti}` : null,
     },
+    {
+      href: "/admin/home",
+      titolo: "Homepage",
+      testo: "Il video in apertura della home.",
+      badge: null,
+    },
   ];
 
   return (
