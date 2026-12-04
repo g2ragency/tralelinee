@@ -22,10 +22,11 @@ import { Loghi, type MisureLoghi } from "./Loghi";
   Da telefono più vicini (Veronika, 04/12/2026): ogni PNG ha già circa 64px
   trasparenti per lato, quindi coi 60px di gap fra un marchio e l'altro
   restavano ~188px di vuoto. Senza gap e coi bordi trasparenti sovrapposti di
-  16px per lato ne restano ~96. Da desktop come prima.
+  34px per lato ne restano ~60 (prima ~96, ancora troppi). Da desktop come
+  prima.
 */
 const MISURE: MisureLoghi = {
-  img: "-mx-4 h-[100px] w-auto max-w-none shrink-0 xl:mx-0",
+  img: "-mx-[34px] h-[100px] w-auto max-w-none shrink-0 xl:mx-0",
   gap: "gap-0 xl:gap-[60px]",
 };
 const LOGHI = [
