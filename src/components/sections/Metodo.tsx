@@ -133,7 +133,8 @@ export function Metodo() {
                   */}
                   <EvidenziaScroll
                     paragrafi={[it.desc]}
-                    classeP="pt-[20px] text-[14px] leading-[1.4] tracking-[-0.04em] text-grey xl:text-[24px]"
+                    /* 18px da mobile, era 14 (Veronika, 04/12/2026). */
+                    classeP="pt-[20px] text-[18px] leading-[1.4] tracking-[-0.04em] text-grey xl:text-[24px]"
                     inizio="top 90%"
                     fine="top 45%"
                   />

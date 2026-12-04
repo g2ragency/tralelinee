@@ -132,7 +132,8 @@ export function VociLaterali({ voci }: { voci: Voce[] }) {
                 >
                   <div className="min-h-0 overflow-hidden">
                     <div
-                      className="pb-[12px] text-[14px] font-medium leading-[1.2] tracking-[-0.04em] text-grey [&_a]:underline [&_p]:mt-[1.2em] [&_p:first-child]:mt-0 [&_strong]:font-bold [&_strong]:text-foreground"
+                      /* 18px da mobile, era 14 (Veronika, 04/12/2026). */
+                      className="pb-[12px] text-[18px] font-medium leading-[1.2] tracking-[-0.04em] text-grey [&_a]:underline [&_p]:mt-[1.2em] [&_p:first-child]:mt-0 [&_strong]:font-bold [&_strong]:text-foreground"
                       dangerouslySetInnerHTML={{ __html: v.testo }}
                     />
                   </div>
@@ -187,8 +188,9 @@ export function VociLaterali({ voci }: { voci: Voce[] }) {
                 maxHeight: espansa ? `${altezzaPiena}px` : ALTEZZA_CHIUSA,
                 overflow: "hidden",
               }}
-              /* Corpo 30px grigio, attacchi in grassetto bianchi */
-              className="text-[14px] leading-[1.2] tracking-[-0.03em] text-grey transition-[max-height] duration-500 ease-out motion-reduce:transition-none xl:text-[30px] xl:tracking-[-1.2px]"
+              /* Corpo 30px grigio, attacchi in grassetto bianchi; 18px da
+                 mobile, era 14 (Veronika, 04/12/2026). */
+              className="text-[18px] leading-[1.2] tracking-[-0.03em] text-grey transition-[max-height] duration-500 ease-out motion-reduce:transition-none xl:text-[30px] xl:tracking-[-1.2px]"
             >
               {/* La chiave rimonta il testo al cambio voce, così l'animazione
                 di entrata riparte invece di sostituirlo di scatto. */}
@@ -214,7 +216,8 @@ export function VociLaterali({ voci }: { voci: Voce[] }) {
               onClick={() => setEspansa((v) => !v)}
               /* Sottolineatura solo al passaggio del mouse, come le voci di
                menu: da fermo il comando non deve gridare. */
-              className="mt-6 text-[14px] leading-[1.2] tracking-[-0.03em] text-[#C4C4C4] xl:text-[30px] xl:tracking-[-1.2px]"
+              /* Stesso corpo del testo che apre: 18px da mobile. */
+              className="mt-6 text-[18px] leading-[1.2] tracking-[-0.03em] text-[#C4C4C4] xl:text-[30px] xl:tracking-[-1.2px]"
             >
               <LineaHover spessore="h-px xl:h-[2px]">
                 {espansa ? "Chiudi −" : "Leggi di più +"}

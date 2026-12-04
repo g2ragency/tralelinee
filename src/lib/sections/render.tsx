@@ -318,7 +318,8 @@ export function SchedaDati({
 /*
   Intro — due colonne: scheda dati (dal progetto) e paragrafo.
   Figma: paragrafo 30px Regular da desktop, 14px Medium da mobile,
-  interlinea 120% e spaziatura -4%.
+  interlinea 120% e spaziatura -4%. Da mobile ora 18px, come tutti i
+  paragrafi del sito (Veronika, 04/12/2026).
 */
 function IntroRender({
   content,
@@ -354,7 +355,7 @@ function IntroRender({
         {paragrafi.map((p, i) => (
           <p
             key={i}
-            className="text-[14px] font-medium leading-[1.2] tracking-[-0.04em] xl:text-[30px] xl:font-normal"
+            className="text-[18px] font-medium leading-[1.2] tracking-[-0.04em] xl:text-[30px] xl:font-normal"
           >
             {p}
           </p>
