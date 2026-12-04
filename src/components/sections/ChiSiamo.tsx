@@ -117,10 +117,11 @@ export function ChiSiamo() {
       {/*
         Paginazione: righe verticali, non più pallini (Veronika,
         03/12/2026). 3px per 20, a 12px l'una dall'altra, e quella della
-        schermata in corso il doppio, 40. Allineate in cima, così si allungano verso il basso, lontano dal
-        testo; e più in basso di prima (210px sotto il centro, 150 da
-        telefono): il testo più lungo arriva a 104px sotto il centro da
-        desktop e a 78 da telefono.
+        schermata in corso il doppio, 40. Centrate fra loro: quella in corso
+        si allunga di 10px in su e 10 in giù, non più solo verso il basso
+        (Veronika, 04/12/2026). Più in basso di prima (la fila parte 210px
+        sotto il centro, 150 da telefono): il testo più lungo arriva a 104px
+        sotto il centro da desktop e a 78 da telefono.
         Attiva #DFDFDF e spente #696969 via token, così sul tema chiaro
         restano visibili.
       */}
@@ -128,7 +129,7 @@ export function ChiSiamo() {
         aria-hidden
         className={`absolute left-1/2 top-[calc(50%+150px)] -translate-x-1/2 transition-opacity duration-300 xl:top-[calc(50%+210px)] ${pinned ? "opacity-100" : "opacity-0"}`}
       >
-        <div className="flex items-start gap-[12px]">
+        <div className="flex items-center gap-[12px]">
           {SLIDES.map((_, i) => (
             <span
               key={i}
