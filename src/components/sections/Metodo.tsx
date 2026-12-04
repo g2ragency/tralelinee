@@ -80,11 +80,13 @@ export function Metodo() {
         <p className={`mb-[10px] xl:mb-6 ${ETICHETTA}`}>Metodo</p>
 
         {/* Intro: Regular 26px su mobile e 52px da desktop, lh 102%, ls -4%,
-            allineata a sinistra; si accende con lo scroll */}
+            allineata a sinistra; si accende con lo scroll. Senza la salita
+            delle righe da dietro la maschera (Veronika, 04/12/2026): il
+            testo c'è già e si accende soltanto, una animazione in meno che
+            si sovrappone alle altre. */}
         <EvidenziaScroll
           paragrafi={INTRO}
           classeP="mt-[26px] text-left text-[26px] font-normal leading-[1.02] tracking-[-0.04em] first:mt-0 xl:mt-[52px] xl:text-[52px]"
-          rivela
         />
       </section>
 
