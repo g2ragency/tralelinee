@@ -167,7 +167,10 @@ export function Header() {
         aria-hidden={!menuOpen}
       >
           <div className="flex items-center justify-between px-[10px] py-[18px]">
-            <Logo />
+            {/* Porta alla home e chiude il menu (Veronika, 04/12/2026):
+                l'header resta montato cambiando pagina, e da un'altra pagina
+                il menu restava aperto sopra la home. */}
+            <Logo onClick={() => setMenuOpen(false)} />
             <button
               type="button"
               className="flex h-8 w-8 items-center justify-center"

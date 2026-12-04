@@ -7,8 +7,15 @@ import Link from "next/link";
 const LETTERE = ["T", "L", "L"];
 
 /* `compatto`: versione per le pagine di accesso, dove il logo sta al centro
-   della finestra e non nell'header. */
-export function Logo({ compatto }: { compatto?: boolean }) {
+   della finestra e non nell'header. `onClick`: nel menu del telefono lo
+   chiude, oltre a portare alla home. */
+export function Logo({
+  compatto,
+  onClick,
+}: {
+  compatto?: boolean;
+  onClick?: () => void;
+}) {
   const barra = compatto ? "px-[9px]" : "px-[5px] xl:px-[8px]";
   /*
     Da desktop la prima barra parte dal bordo dei contenuti (Veronika,
@@ -21,6 +28,7 @@ export function Logo({ compatto }: { compatto?: boolean }) {
   return (
     <Link
       href="/"
+      onClick={onClick}
       /* Figma: 85×22 su mobile, 126×30 da desktop. leading fissa l'altezza del
          riquadro, che altrimenti dipenderebbe dall'interlinea del font. */
       className={`flex items-baseline font-medium tracking-tight ${
