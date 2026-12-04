@@ -73,9 +73,14 @@ export function Metodo() {
   return (
     /* Due schermate a ogni misura: etichetta+intro e le quattro schede. */
     <>
+      {/* Non più a tutta schermata col testo centrato: sopra e sotto lo
+          stesso spazio fra il testo di Servizi e gli accordion (Veronika,
+          04/12/2026), un terzo di schermo fra un testo e l'altro — vedi
+          Capabilities. In cima resta il margine di prima, quello che conta
+          per il menu: la voce «Metodo» si ferma alla cima della sezione. */}
       <section
         id="metodo"
-        className="flex min-h-svh flex-col justify-center px-[10px] py-24 xl:px-10 xl:py-28"
+        className="flex flex-col px-[10px] pb-[calc(33svh-96px)] pt-24 xl:px-10 xl:pb-[calc(33svh-112px)] xl:pt-28"
       >
         <p className={`mb-[10px] xl:mb-6 ${ETICHETTA}`}>Metodo</p>
 

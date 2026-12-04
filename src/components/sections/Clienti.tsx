@@ -38,7 +38,11 @@ const LOGHI = [
 
 export function Clienti() {
   return (
-    <section className="px-[10px] py-20 xl:px-10 xl:py-32">
+    /* Sotto i loghi lo stesso spazio fra il testo di Servizi e gli accordion
+       (Veronika, 04/12/2026): un terzo di schermo in tutto, contando
+       anche il margine in cima a Metodo (96px, 112 da desktop) — vedi
+       Capabilities. */
+    <section className="px-[10px] pb-[calc(33svh-96px)] pt-20 xl:px-10 xl:pb-[calc(33svh-112px)] xl:pt-32">
       {/* Stessa etichetta delle altre sezioni: 24px grigia */}
       <p className="text-[18px] leading-[1.2] tracking-[-0.04em] text-grey xl:text-[24px]">
         Clienti

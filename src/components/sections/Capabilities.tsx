@@ -194,9 +194,20 @@ export function Capabilities() {
 
   return (
     <section id="capabilities" className="px-[10px] pb-24 xl:px-10 xl:pb-40">
-      {/* Servizi col suo testo: schermata a sé, alta quanto la finestra.
-          La pila con numeri e accordion scorre subito dopo. */}
-      <div className="flex min-h-svh flex-col justify-center py-24 xl:py-28">
+      {/* Servizi col suo testo, poi la pila con numeri e accordion.
+
+          Fra il testo e il primo accordion un terzo di schermo (33svh), e lo
+          stesso sotto i loghi dei Clienti e sotto il testo di Metodo
+          (Veronika, 04/12/2026: «il padding deve essere uguale»). Prima era
+          una schermata a sé col testo centrato, e quello spazio cambiava con
+          la finestra e con la lunghezza del testo: con Metodo, più lungo,
+          non poteva tornare uguale. Un terzo di schermo è quanto misurava
+          qui su un portatile da 1440×900 e su un telefono da 390×844.
+
+          In cima il margine di prima, 96px e 112 da desktop: la voce del
+          menu si ferma alla cima della sezione, e l'etichetta resta lì
+          sotto la barra. */}
+      <div className="flex flex-col pb-[33svh] pt-24 xl:pt-28">
         {/* Etichetta: Medium 12px lh 110% su mobile, 24px lh 93.3% da desktop */}
         <p className="mb-[10px] text-[12px] font-medium leading-[1.1] tracking-[-0.04em] text-label xl:mb-6 xl:text-[24px] xl:leading-[0.933] xl:tracking-[-0.72px]">
           Servizi
