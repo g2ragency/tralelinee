@@ -17,6 +17,11 @@ type Sezione = {
    è quello della griglia, non quello fra sezioni. */
 const IMMAGINI = new Set(["immagini", "media"]);
 
+/* Blocchi fatti solo di immagini o video: da mobile stanno a 10px l'uno
+   dall'altro. Da desktop i tre video affiancati restano staccati come una
+   sezione. «apertura» è l'immagine o il video in cima alla pagina. */
+const VISIVI = new Set([...IMMAGINI, "video-tre", "apertura"]);
+
 /*
   Il titolo della scheda del browser è il TITOLO del progetto, non lo slug.
   Lo slug è un indirizzo, lo sceglie chi compila e può essere qualunque cosa:
@@ -94,12 +99,14 @@ export default async function CaseStudyPage({
     Stacchi da mobile (da desktop e' sempre 95). La fila che segue la griglia
     dei numeri le resta attaccata: sono la stessa infografica, e il Figma le
     da' lo stesso gap delle righe interne. I blocchi che aprono con un titolo
-    proprio prendono 50, gli altri 45. Classi scritte per intero: Tailwind non
-    genera quelle costruite a runtime.
+    proprio prendono 50, gli altri 45. Fra immagini e video, compresi i tre
+    video affiancati e l'apertura, 10 (Veronika, 04/12/2026). Classi scritte
+    per intero: Tailwind non genera quelle costruite a runtime.
   */
   const TITOLATI = new Set(["intro", "voci", "loghi", "social", "conclusioni"]);
   const stacco = (kind?: string, precedente?: string) =>
-    precedente === "griglia"
+    precedente === "griglia" ||
+    (VISIVI.has(kind ?? "") && VISIVI.has(precedente ?? ""))
       ? "mt-[10px] xl:mt-[95px]"
       : /* Sotto l'Intro il Figma vuole 45, non 50: e' l'unico titolato che
            non allarga anche sotto di se'. */
@@ -240,7 +247,9 @@ export default async function CaseStudyPage({
            e il blocco che la segue vale lo stesso stacco delle sezioni. */
         <div
           className={
-            apertura ? stacco(sezioni[0]?.kind) : "mt-[46px] xl:mt-[60px]"
+            apertura
+              ? stacco(sezioni[0]?.kind, "apertura")
+              : "mt-[46px] xl:mt-[60px]"
           }
         >
           {sezioni.map((s, i) => {
