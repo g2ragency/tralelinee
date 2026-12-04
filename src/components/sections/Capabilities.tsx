@@ -236,7 +236,11 @@ export function Capabilities() {
             01
           </p>
         </div>
-        <div className="flex flex-col gap-[160px] xl:gap-[420px]">
+        {/* Fra una sezione numerata e l'altra, da desktop, lo stesso terzo
+            di schermo degli altri stacchi della home: prima erano 420px
+            (Veronika, 04/12/2026: «diminuire lo spazio tra i numeri»). Da
+            telefono restano 160px, già meno di un terzo di schermo. */}
+        <div className="flex flex-col gap-[160px] xl:gap-[33svh]">
           {SECTIONS.map((section, i) => (
             <CapSection
               key={section.num}
