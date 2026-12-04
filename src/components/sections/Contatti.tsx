@@ -2,7 +2,8 @@
   Contatti — testo invito (Figma 1230:2281) e blocco indirizzo allineato a
   destra (1230:2283). Il bottone «Vedi il portfolio» sotto il testo è stato
   tolto (Veronika, 03/12/2026): il portfolio sta nel menu, accanto a «Chi
-  siamo».
+  siamo». Tolto anche il cellulare dal blocco indirizzo (Veronika,
+  04/12/2026): restano indirizzo ed email.
 */
 import { EvidenziaScroll } from "@/components/EvidenziaScroll";
 
@@ -36,12 +37,6 @@ export function Contatti() {
           <p>
             <a href="mailto:info@tralelinee.com">
               info@tralelinee.com
-            </a>
-          </p>
-          <p className="text-grey">Cellulare</p>
-          <p>
-            <a href="tel:+393324353480">
-              +39 332 435 3480
             </a>
           </p>
         </div>
