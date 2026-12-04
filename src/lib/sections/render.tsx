@@ -230,7 +230,9 @@ async function ImmaginiRender({ content }: { content: SectionContent }) {
   const libera = !f.aspetto;
   return (
     <section
-      className={`grid gap-[20px] ${f.doppio ? "grid-cols-2 items-start" : ""}`}
+      /* 10px da mobile, 20 da desktop: come lo stacco fra due blocchi di
+         immagini di fila (Veronika, 04/12/2026). */
+      className={`grid gap-[10px] xl:gap-[20px] ${f.doppio ? "grid-cols-2 items-start" : ""}`}
     >
       {celle.map((im, i) => (
         <div

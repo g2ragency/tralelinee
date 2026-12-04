@@ -249,7 +249,8 @@ export default async function CaseStudyPage({
               ~95px fra un blocco e l'altro, ma due blocchi di immagini di
               fila stanno a 20px come le righe e le colonne dentro il blocco:
               così la sequenza si legge come una griglia sola invece che come
-              sezioni staccate.
+              sezioni staccate. Da mobile 10px, dentro e fra i blocchi
+              (Veronika, 04/12/2026).
             */
             const attaccato =
               IMMAGINI.has(s.kind) && IMMAGINI.has(sezioni[i - 1]?.kind);
@@ -260,7 +261,7 @@ export default async function CaseStudyPage({
                   i === 0
                     ? ""
                     : attaccato
-                      ? "mt-[20px]"
+                      ? "mt-[10px] xl:mt-[20px]"
                       : stacco(s.kind, sezioni[i - 1]?.kind)
                 }
               >
