@@ -124,16 +124,26 @@ export function ChiSiamo() {
         sotto il centro da desktop e a 78 da telefono.
         Attiva #DFDFDF e spente #696969 via token, così sul tema chiaro
         restano visibili.
+
+        Niente «scattino» quando si allunga (Veronika, 04/12/2026). Prima si
+        animava l'altezza: a metà passaggio la riga che si accorciava e
+        quella che si allungava erano tutte e due a 30px, la fila si
+        abbassava a 30 e tornava a 40, e centrate com'erano tutte le righe
+        salivano e scendevano di 5px. Ora la fila è alta 40px fissi, ogni
+        riga è lunga 40 e quelle spente sono schiacciate a metà (scale):
+        nessuna misura cambia, e la riga cresce dal suo centro senza
+        spostare le altre. Lo fa il compositore, senza rifare
+        l'impaginazione a ogni fotogramma.
       */}
       <div
         aria-hidden
         className={`absolute left-1/2 top-[calc(50%+150px)] -translate-x-1/2 transition-opacity duration-300 xl:top-[calc(50%+210px)] ${pinned ? "opacity-100" : "opacity-0"}`}
       >
-        <div className="flex items-center gap-[12px]">
+        <div className="flex h-[40px] items-center gap-[12px]">
           {SLIDES.map((_, i) => (
             <span
               key={i}
-              className={`w-[3px] transition-[height,background-color] duration-300 ${i + 1 === active ? "h-[40px] bg-foreground" : "h-[20px] bg-grey"}`}
+              className={`h-[40px] w-[3px] transition-[scale,background-color] duration-300 ${i + 1 === active ? "scale-y-100 bg-foreground" : "scale-y-50 bg-grey"}`}
             />
           ))}
         </div>
