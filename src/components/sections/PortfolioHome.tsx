@@ -21,7 +21,7 @@ export type ProgettoHome = {
 
 /*
   Portfolio in home (Veronika, 03/12/2026): subito dopo «Chi siamo», a
-  tutto schermo. La sezione si blocca e, mentre si scorre, i primi quattro
+  tutto schermo da desktop e alta il 70% da mobile. La sezione si blocca e, mentre si scorre, i primi quattro
   progetti del portfolio (stesso ordine della pagina) salgono uno sopra
   l'altro; quello di prima sale un po' anche lui, più lento, e resta sotto.
   Ogni schermata ha il suo «Scopri progetto» verso la pagina del progetto.
@@ -55,6 +55,13 @@ export function PortfolioHome({ progetti }: { progetti: ProgettoHome[] }) {
         scrollTrigger: {
           trigger: section,
           pin: true,
+          /* Da mobile la sezione è più bassa dello schermo: si blocca al
+             centro, con lo sfondo sopra e sotto, invece che in cima con un
+             vuoto tutto sotto. Da desktop è a tutto schermo e parte in cima. */
+          start: () =>
+            window.matchMedia("(min-width: 80rem)").matches
+              ? "top top"
+              : "center center",
           /*
             Legato allo scorrimento senza ritardo. Con lo scrub a 0,8 come
             in «Chi siamo» i progetti inseguivano lo scorrimento — già
@@ -100,7 +107,9 @@ export function PortfolioHome({ progetti }: { progetti: ProgettoHome[] }) {
         ref={sectionRef}
         id="portfolio"
         aria-labelledby="portfolio-titolo"
-        className="relative isolate h-svh overflow-hidden bg-box"
+        /* Da mobile alta il 70% dello schermo (Veronika, 04/12/2026);
+           da desktop a tutto schermo. */
+        className="relative isolate h-[70svh] overflow-hidden bg-box xl:h-svh"
       >
         {progetti.map((p, i) => (
           <article
