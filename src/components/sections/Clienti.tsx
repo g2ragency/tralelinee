@@ -14,13 +14,19 @@ import { Loghi, type MisureLoghi } from "./Loghi";
 
   Come su tralelinee.com (Veronika, 03/12/2026): i PNG originali, ognuno con
   i suoi spazi trasparenti ai lati già calibrati da chi li ha disegnati, tutti
-  alti 100px e a 60px l'uno dall'altro, da desktop e da telefono. Prima erano
+  alti 100px e a 60px l'uno dall'altro (da telefono ora più vicini, vedi
+  sotto). Prima erano
   ritagliati sull'inchiostro, e senza quegli spazi la fila risultava fitta e
   sproporzionata rispetto al sito originale.
+
+  Da telefono più vicini (Veronika, 04/12/2026): ogni PNG ha già circa 64px
+  trasparenti per lato, quindi coi 60px di gap fra un marchio e l'altro
+  restavano ~188px di vuoto. Senza gap e coi bordi trasparenti sovrapposti di
+  16px per lato ne restano ~96. Da desktop come prima.
 */
 const MISURE: MisureLoghi = {
-  img: "h-[100px] w-auto max-w-none shrink-0",
-  gap: "gap-[60px]",
+  img: "-mx-4 h-[100px] w-auto max-w-none shrink-0 xl:mx-0",
+  gap: "gap-0 xl:gap-[60px]",
 };
 const LOGHI = [
   "/clienti/logo-1.png",
