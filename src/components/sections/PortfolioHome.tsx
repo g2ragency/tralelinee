@@ -206,16 +206,18 @@ export function PortfolioHome({ progetti }: { progetti: ProgettoHome[] }) {
       {/*
         «Scopri tutti i progetti», allineato a destra, sotto i quattro
         progetti (Veronika, 04/12/2026). Sta fuori dalla sezione bloccata:
-        arriva quando la sezione si è sbloccata e se ne va. Stile del vecchio
-        «Vedi il portfolio» dei Contatti: bordo, angoli 10px, Light 18px da
-        telefono, Regular 24px da desktop.
+        arriva quando la sezione si è sbloccata e se ne va. Stesso stile dei
+        «Scopri progetto» sui singoli progetti qui sopra: testo semplice,
+        18px da telefono e 24 da desktop, con la linea che si disegna al
+        passaggio del mouse (Veronika, 04/12/2026). Prima aveva bordo e
+        angoli da 10px, come il vecchio «Vedi il portfolio» dei Contatti.
       */}
       <div className="flex justify-end px-[10px] pt-10 xl:px-10 xl:pt-[60px]">
         <Link
           href="/portfolio"
-          className="inline-flex items-center justify-center rounded-[10px] border border-foreground px-5 py-3 text-[18px] font-light leading-[1.1] tracking-[-0.04em] transition-colors duration-300 hover:bg-foreground hover:text-background xl:py-3.5 xl:text-[24px] xl:font-normal xl:leading-[0.933]"
+          className="w-fit shrink-0 text-[18px] leading-none tracking-[-0.04em] xl:text-[24px]"
         >
-          Scopri tutti i progetti
+          <LineaHover>Scopri tutti i progetti</LineaHover>
         </Link>
       </div>
     </>
